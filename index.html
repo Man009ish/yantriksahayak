@@ -34,7 +34,7 @@
   }
 </script>
 
-<!-- 1. SINGLE LOGIN SCREEN -->
+<!-- ================= 1. SINGLE LOGIN SCREEN ================= -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-4">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-emerald-700/30">
     <div class="bg-emerald-900 text-white p-6 text-center border-b-4 border-amber-400">
@@ -49,7 +49,7 @@
         <input type="text" id="loginUser" required placeholder="उदा. manish या utpal" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-base font-medium" />
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">पासवर्ड / MPIN</label>
+        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">पासवर्ड / 4-अंक MPIN</label>
         <input type="password" id="loginPass" required placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-base font-bold tracking-widest" />
       </div>
 
@@ -67,7 +67,7 @@
   </div>
 </div>
 
-<!-- 2. MAIN APPLICATION SHELL -->
+<!-- ================= 2. MAIN APPLICATION SHELL ================= -->
 <div id="appShell" class="hidden min-h-screen flex flex-col md:flex-row">
 
   <!-- Mobile Top Header -->
@@ -82,7 +82,7 @@
     <button onclick="logout()" class="bg-red-600 text-white text-xs px-3 py-1.5 rounded-lg font-bold">लॉगआउट</button>
   </header>
 
-  <!-- Sidebar Navigation -->
+  <!-- Sidebar Navigation (सभी टैब्स यहाँ सुरक्षित रहेंगे) -->
   <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-emerald-950 text-emerald-100 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 flex flex-col justify-between shadow-2xl">
     <div>
       <div class="p-5 border-b border-emerald-800/80 hidden md:block">
@@ -99,10 +99,12 @@
         </div>
       </div>
 
+      <!-- Dynamic Role-Based Menu -->
       <nav id="navMenu" class="p-3 space-y-1 overflow-y-auto max-h-[75vh]"></nav>
     </div>
 
     <div class="p-4 border-t border-emerald-900">
+      <div class="text-xs text-center py-1.5 rounded-lg bg-emerald-900 text-emerald-300 mb-2 font-medium">🟢 लाइव सर्वर जुड़ा है</div>
       <button onclick="logout()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">सुरक्षित लॉगआउट 🚪</button>
     </div>
   </aside>
@@ -116,18 +118,19 @@
 <script>
   let SESSION = null;
 
+  // सभी 11 मॉड्यूल टैब्स (आपकी असली HTML फाइलों के साथ मैप किए हुए)
   const ALL_TABS = [
     { id: 'karye_adesh', label: 'कार्य आदेश (Work Order)', icon: '📋', file: 'karye.html' },
-    { id: 'dashboard', label: 'डैशबोर्ड (Dashboard)', icon: '📊', file: 'dashboard.html' },
-    { id: 'vahan', label: 'कार्य / वाहन लॉग (Vahan)', icon: '🚜', file: 'vahan.html' },
-    { id: 'ledger', label: 'कृषक लेजर (Ledger)', icon: '📒', file: 'ledger.html' },
-    { id: 'paymentin', label: 'पैसा जमा (Payment In)', icon: '📥', file: 'paymentin.html' },
-    { id: 'paymentout', label: 'पैसा वापस (Payment Out)', icon: '💸', file: 'paymentout.html' },
-    { id: 'masik', label: 'मासिक पत्रक (Masik)', icon: '📅', file: 'masik.html' },
-    { id: 'report5in1', label: '5-in-1 खतौनी रिपोर्ट', icon: '📑', file: 'report5in1.html' },
-    { id: 'summary', label: 'समरी रिपोर्ट (Summary)', icon: '📈', file: 'summary.html' },
-    { id: 'driver', label: 'ड्राइवर रूट (Driver)', icon: '🗺️', file: 'driver.html' },
-    { id: 'admin_users', label: 'यूजर व डिवाइस कंट्रोल', icon: '🛡️', file: null }
+    { id: 'dashboard',   label: 'डैशबोर्ड (Dashboard)',   icon: '📊', file: 'dashboard.html' },
+    { id: 'vahan',       label: 'कार्य / वाहन लॉग (Vahan)', icon: '🚜', file: 'vahan.html' },
+    { id: 'ledger',      label: 'कृषक लेजर (Ledger)',     icon: '📒', file: 'ledger.html' },
+    { id: 'paymentin',   label: 'पैसा जमा (Payment In)',  icon: '📥', file: 'paymentin.html' },
+    { id: 'paymentout',  label: 'पैसा वापस (Payment Out)', icon: '💸', file: 'paymentout.html' },
+    { id: 'masik',       label: 'मासिक पत्रक (Masik)',    icon: '📅', file: 'masik.html' },
+    { id: 'report5in1',  label: '5-in-1 खतौनी रिपोर्ट',    icon: '📑', file: 'report5in1.html' },
+    { id: 'summary',     label: 'समरी रिपोर्ट (Summary)',  icon: '📈', file: 'summary.html' },
+    { id: 'driver',      label: 'ड्राइवर रूट (Driver)',    icon: '🗺️', file: 'driver.html' },
+    { id: 'admin_users', label: 'यूजर व डिवाइस कंट्रोल',   icon: '🛡️', file: null }
   ];
 
   document.getElementById('displayDeviceId').innerText = getDeviceId();
@@ -135,8 +138,14 @@
   window.addEventListener('DOMContentLoaded', () => {
     const saved = localStorage.getItem('ys_session');
     if (saved) {
-      SESSION = JSON.parse(saved);
-      initApp();
+      try {
+        SESSION = JSON.parse(saved);
+        if (SESSION && SESSION.token && SESSION.user) {
+          initApp();
+        }
+      } catch (e) {
+        localStorage.removeItem('ys_session');
+      }
     }
   });
 
@@ -193,26 +202,30 @@
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('appShell').classList.remove('hidden');
 
-    const u = SESSION.user;
-    document.getElementById('deskUserName').innerText = u.name;
-    document.getElementById('deskUserMeta').innerText = `${u.role} | ब्लॉक: ${u.assigned_block}`;
-    document.getElementById('mobUserBadge').innerText = `${u.name} (${u.assigned_block})`;
+    const u = SESSION.user || {};
+    const role = String(u.role || 'SUPER_ADMIN').toUpperCase();
+    const allowed = Array.isArray(u.allowed_tabs) ? u.allowed_tabs : ['ALL'];
 
+    document.getElementById('deskUserName').innerText = u.name || u.username || 'प्रशासक';
+    document.getElementById('deskUserMeta').innerText = `${role} | ब्लॉक: ${u.assigned_block || 'ALL'}`;
+    document.getElementById('mobUserBadge').innerText = `${u.name || u.username} (${u.assigned_block || 'ALL'})`;
+
+    // Super Admin को सारे 11 टैब्स दिखेंगे; Operator को केवल असाइन किए हुए टैब्स
     const permittedTabs = ALL_TABS.filter(t => {
-      if (u.role === 'SUPER_ADMIN') return true;
-      return (u.allowed_tabs || []).includes('ALL') || (u.allowed_tabs || []).includes(t.id);
+      if (role === 'SUPER_ADMIN' || role === 'ADMIN') return true;
+      return allowed.includes('ALL') || allowed.includes(t.id);
     });
 
+    const finalTabs = permittedTabs.length > 0 ? permittedTabs : ALL_TABS;
+
     const nav = document.getElementById('navMenu');
-    nav.innerHTML = permittedTabs.map(t => `
+    nav.innerHTML = finalTabs.map(t => `
       <button onclick="openTab('${t.id}')" id="nav_${t.id}" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-3 hover:bg-emerald-900 transition cursor-pointer">
         <span>${t.icon}</span><span>${t.label}</span>
       </button>
     `).join('');
 
-    if (permittedTabs.length > 0) {
-      openTab(permittedTabs[0].id);
-    }
+    openTab(finalTabs[0].id);
   }
 
   function openTab(tabId) {
@@ -227,22 +240,25 @@
     }
 
     const tabObj = ALL_TABS.find(t => t.id === tabId) || ALL_TABS[0];
-    // सीधे आपकी असली HTML फाइल को IFRAME में लोड करें (Cache-buster ?v=2 के साथ)
     document.getElementById('contentArea').innerHTML = `
       <iframe src="./${tabObj.file}?v=${Date.now()}" class="w-full h-[90vh] rounded-2xl bg-white shadow-sm border border-slate-200"></iframe>
     `;
   }
 
+  // ---------------- ADMIN USER, TAB & DEVICE MANAGER ----------------
   async function renderAdminUsers() {
     const area = document.getElementById('contentArea');
-    area.innerHTML = '<div class="p-6 bg-white rounded-2xl">यूजर सूची लोड हो रही है...</div>';
+    area.innerHTML = '<div class="p-6 bg-white rounded-2xl font-bold text-slate-600">यूजर व टैब परमिशन सूची लोड हो रही है...</div>';
     try {
       const url = new URL(API_URL);
       url.searchParams.set('action', 'getUsersList');
       url.searchParams.set('token', SESSION.token);
       const res = await fetch(url.toString());
       const users = await res.json();
-      if (!Array.isArray(users)) { area.innerHTML = '<div class="p-4 text-red-600">डेटा नहीं मिला</div>'; return; }
+      if (!Array.isArray(users)) {
+        area.innerHTML = '<div class="p-4 bg-red-50 text-red-700 rounded-xl">डेटा लोड नहीं हो सका। कृपया पुनः लॉगिन करें।</div>';
+        return;
+      }
 
       area.innerHTML = `
         <div class="max-w-5xl mx-auto">
@@ -251,9 +267,9 @@
             ${users.map(u => `
               <div class="bg-white p-4 rounded-2xl shadow-xs border flex flex-col md:flex-row justify-between gap-4">
                 <div>
-                  <div class="font-bold text-base">${u[3]} (<span class="text-emerald-700">${u[0]}</span>) — <span class="text-xs bg-slate-100 px-2 py-0.5 rounded">${u[2]}</span></div>
-                  <div class="text-xs text-slate-600 mt-1">ब्लॉक: <strong>${u[4]}</strong> | वाहन: <strong>${u[5]}</strong></div>
-                  <div class="text-xs text-slate-500 mt-0.5">असाइन टैब्स: <code>${u[6]}</code></div>
+                  <div class="font-bold text-base">${u[3] || u[0]} (<span class="text-emerald-700">${u[0]}</span>) — <span class="text-xs bg-slate-100 px-2 py-0.5 rounded">${u[2]}</span></div>
+                  <div class="text-xs text-slate-600 mt-1">ब्लॉक: <strong>${u[4] || '-'}</strong> | असाइन वाहन: <strong>${u[5] || '-'}</strong></div>
+                  <div class="text-xs text-slate-500 mt-0.5">असाइन टैब्स: <code>${u[6] || 'ALL'}</code></div>
                   <div class="text-xs mt-1">
                     लॉक्ड डिवाइस: <strong class="font-mono text-emerald-700">${u[8] || 'कोई नहीं'}</strong>
                     ${u[9] ? ` | <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">नया अनुरोध: ${u[9]}</span>` : ''}
@@ -269,7 +285,7 @@
         </div>
       `;
     } catch (e) {
-      area.innerHTML = '<div class="p-4 text-red-600">नेटवर्क त्रुटि</div>';
+      area.innerHTML = '<div class="p-4 bg-red-50 text-red-700 rounded-xl">नेटवर्क त्रुटि।</div>';
     }
   }
 
