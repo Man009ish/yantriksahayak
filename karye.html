@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>कार्य आदेश एवं रूट स्टूडियो - यांत्रिक सहायक 2.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playball&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 12px;
+      color: #0f172a;
+    }
+
+    /* TOP ACTION BAR */
+    .top-bar {
+      max-width: 1380px;
+      margin: 0 auto 12px auto;
+      background: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn {
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-save { background: #047857; color: #fff; }
+    .btn-print { background: #0284c7; color: #fff; }
+    .btn-reload { background: #334155; color: #fff; }
+
+    .assign-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: bold;
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+    .assign-box select, .assign-box input {
+      padding: 5px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+
+    /* SPLIT LAYOUT: LEFT ROUTE LIST + RIGHT A4 PREVIEW */
+    .studio-grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    /* LEFT ROUTE PANEL */
+    .route-panel {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      position: sticky;
+      top: 12px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .route-search {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .route-list {
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+    .farmer-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      transition: background 0.15s;
+    }
+    .farmer-item.selected { background: #ecfdf5; border-color: #10b981; }
+    .farmer-item.locked { background: #fef2f2; opacity: 0.85; }
+    .farmer-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #047857;
+      cursor: pointer;
+    }
+    .badge-status {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-due { background: #fee2e2; color: #991b1b; }
+
+    /* SMART EDITABLE BLANKS ON OFFICIAL FORM */
+    .smart-fill {
+      display: inline-block;
+      min-width: 35px;
+      border-bottom: 1px dotted #475569;
+      padding: 0 4px;
+      color: #1e3a8a;
+      font-weight: bold;
+      outline: none;
+      vertical-align: baseline;
+    }
+    .smart-fill:focus {
+      background: #eff6ff;
+      border-bottom: 1.5px solid #0284c7;
+    }
+    .smart-fill:empty:before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-weight: normal;
+    }
+
+    /* TABLE FOR PRAPATRA 1 */
+    .order-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 10px 0;
+      font-size: 10pt;
+    }
+    .order-meta-table th, .order-meta-table td {
+      border: 1px solid #334155;
+      padding: 5px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .order-meta-table th {
+      background: #f1f5f9;
+      font-weight: bold;
+      color: #000;
+    }
+
+    /* STYLISH DIGITAL SIGNATURE BOX (RIGHT ALIGNED) */
+    .sign-right-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+      margin-bottom: 8px;
+    }
+    .digital-sign-seal-box {
+      position: relative;
+      display: inline-block;
+      text-align: center;
+      min-width: 215px;
+      padding: 8px 14px 5px 14px;
+      border: 1.5px dashed #1e40af;
+      background: #fafcff;
+      border-radius: 6px;
+    }
+    .stylish-manish-sign {
+      font-family: 'Great Vibes', 'Playball', cursive, sans-serif;
+      font-size: 27pt;
+      color: #0f2b92;
+      line-height: 1;
+      margin-bottom: -4px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      transform: rotate(-3deg);
+      display: inline-block;
+      filter: drop-shadow(0 1px 1px rgba(15, 43, 146, 0.2));
+    }
+    .sign-sub-badge {
+      font-size: 7.5pt;
+      color: #1e40af;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #dbeafe;
+      padding-bottom: 2px;
+    }
+    .sign-seal-designation {
+      font-size: 10pt;
+      font-weight: bold;
+      line-height: 1.35;
+      color: #000;
+      font-family: 'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif;
+    }
+
+    /* A4 SHEET CONTAINER */
+    .gov-form {
+      width: 100%;
+      max-width: 210mm;
+      margin: 0 auto 18px auto;
+      padding: 15px 22px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      color: #000;
+      font-size: 10pt;
+      line-height: 1.42;
+    }
+
+    #statusToast {
+      max-width: 1380px;
+      margin: 0 auto 10px auto;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbz6WavM44HK3wsK5aXEP5V-lrYtTlRGsZwhXscQb8ZxPstdXZqqNqX8k8wyp1OrlColYQ/exec";
+  const SESSION = JSON.parse(localStorage.getItem('ys_session') || 'null');
+  if (!SESSION || !SESSION.token) {
+    window.top.location.href = './index.html';
+  }
+</script>
+
+<!-- TOP BAR -->
+<div class="top-bar no-print">
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <button type="button" class="btn btn-reload" onclick="loadRouteFarmers()">🔄 सूची रिफ्रेश करें</button>
+    <button type="button" class="btn btn-save" id="btnSaveWO" onclick="saveAndAssignOrder()">💾 सेव व ऑपरेटर को भेजें</button>
+    <button type="button" class="btn btn-print" onclick="printFormOnly()">🖨️ केवल कार्यादेश प्रिंट करें (A4)</button>
+  </div>
+
+  <div class="assign-box">
+    <span>वाहन:</span>
+    <select id="topVehicleSelect" onchange="syncVehicle(this.value)"></select>
+    <span>ऑपरेटर ID:</span>
+    <input type="text" id="topAssignUser" placeholder="उदा. utpal" style="width:95px;" />
+  </div>
+</div>
+
+<div id="statusToast" class="no-print"></div>
+
+<div class="studio-grid">
+  <!-- LEFT PANEL: DRIVER ROUTE CHECKBOX LIST -->
+  <div class="route-panel no-print">
+    <div style="font-weight:bold; font-size:14px; color:#065f46; margin-bottom:6px; display:flex; justify-content:space-between;">
+      <span>🚜 कृषक रूट सूची ('पैसा जमा')</span>
+      <span id="selectedCountBadge" style="font-size:12px; background:#d1fae5; padding:2px 8px; border-radius:10px;">0 चयनित</span>
+    </div>
+    <input type="text" id="routeSearchInput" class="route-search" onkeyup="renderRouteList()" placeholder="कृषक या ग्राम का नाम खोजें..." />
+    <div id="routeListContainer" class="route-list">
+      <div style="text-align:center; padding:20px; color:#64748b; font-size:13px;">डेटा लोड हो रहा है...</div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: LIVE 2-PAGE A4 OFFICIAL WORK ORDER -->
+  <div id="karyadesh_form_container">
+
+    <!-- ======================= 1st PAGE (PRAPATRA 1 - A4 FIT) ======================= -->
+    <div class="gov-form form-page-1">
+      <div style="text-align:center; font-weight:bold; line-height:1.35; font-size:11.5pt; color:#000; margin-bottom:4px;">
+        छत्तीसगढ़ शासन — कृषि विभाग<br>
+        <span style="font-size:12.5pt;">कार्यालय सहायक कृषि अभियंता, कृषि अभियांत्रिकी</span><br>
+        जिला– दक्षिण बस्तर दंतेवाड़ा (छ.ग.)<br>
+        <span style="font-size:8.5pt; font-weight:normal; font-family:'Courier New', monospace;">ईमेल: aaedantewada@gmail.com | कार्यालय WhatsApp: 9109799332</span>
+      </div>
+
+      <div style="font-size:13pt; letter-spacing:1px; font-weight:bold; margin: 4px 0 6px 0; text-align:center; border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:3px 0;">
+        :: कार्य आदेश ::
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:bold; font-size:10pt;">
+        <div>क्रमांक / तक. / <span contenteditable="true" id="ord_fy_top" class="smart-fill" style="color:#000;">2026-27</span> / <span contenteditable="true" id="ord_serial_no" class="smart-fill" style="min-width:35px; color:#000;"></span></div>
+        <div>दंतेवाड़ा, दिनांक: <span contenteditable="true" id="ord_day" class="smart-fill" style="min-width:22px; text-align:center; color:#000;"></span> / <span contenteditable="true" id="ord_month" class="smart-fill" style="min-width:22px; text-align:center; color:#000;"></span> / <span contenteditable="true" id="ord_year" class="smart-fill" style="min-width:40px; text-align:center; color:#000;">2026</span></div>
+      </div>
+
+      <p style="text-align:justify; line-height:1.65; font-size:10pt; color:#000; margin:0 0 6px 0;">
+        संबंधित कृषक / संस्था द्वारा निर्धारित अग्रिम राशि कार्यालय में जमा किए जाने (अथवा शासकीय कार्य स्वीकृत होने) के फलस्वरूप निम्नानुसार विवरण अनुसार कृषि अभियांत्रिकी कार्य संपादन हेतु <b>कार्य आदेश</b> जारी किया जाता है:—
+      </p>
+
+      <table class="order-meta-table">
+        <tr>
+          <th style="width:6%; text-align:center;">क्र.</th>
+          <th style="width:36%;">विवरण बिंदु</th>
+          <th style="width:58%;">आवंटित / स्वीकृत जानकारी</th>
+        </tr>
+        <tr>
+          <td style="text-align:center; font-weight:bold;">1.</td>
+          <td><b>कृषक / संस्था का नाम</b></td>
+          <td><span contenteditable="true" id="ord_farmer_names" class="smart-fill" data-placeholder="कृषक का नाम"></span> (श्रेणी: <span contenteditable="true" id="ord_category" class="smart-fill">अ.ज.जा.</span>)</td>
+        </tr>
+        <tr>
+          <td style="text-align:center; font-weight:bold;">2.</td>
+          <td><b>कार्य स्थल (ग्राम / विकासखंड)</b></td>
+          <td>ग्राम: <span contenteditable="true" id="ord_village" class="smart-fill" data-placeholder="ग्राम नाम"></span>, विकासखंड: <span contenteditable="true" id="ord_block" class="smart-fill">दंतेवाड़ा</span></td>
+        </tr>
+        <tr>
+          <td style="text-align:center; font-weight:bold;">3.</td>
+          <td><b>स्वीकृत कार्य एवं कृषि यंत्र</b></td>
+          <td><span contenteditable="true" id="ord_work_type" class="smart-fill">कल्टीवेटर जूताई</span></td>
+        </tr>
+        <tr>
+          <td style="text-align:center; font-weight:bold;">4.</td>
+          <td><b>कार्यालय में जमा राशि</b></td>
+          <td>₹ <span contenteditable="true" id="ord_amount_num" class="smart-fill" data-placeholder="0" oninput="onManualAmountEdit(this.innerText)">0</span>/- <i>(शब्दों में: <span contenteditable="true" id="ord_amount_words" class="smart-fill" data-placeholder="शून्य रुपये मात्र">शून्य रुपये मात्र</span>)</i></td>
+        </tr>
+        <tr>
+          <td style="text-align:center; font-weight:bold;">5.</td>
+          <td><b>पावती क्रमांक एवं दिनांक</b></td>
+          <td>रसीद क्र.: <span contenteditable="true" id="ord_receipt_no" class="smart-fill" data-placeholder="---">---</span>, दिनांक: <span contenteditable="true" id="ord_deposit_date" class="smart-fill">..../..../2026</span></td>
+        </tr>
+        <tr>
+          <td style="text-align:center; font-weight:bold;">6.</td>
+          <td><b>आवंटित विभागीय वाहन क्रमांक</b></td>
+          <td><span contenteditable="true" id="ord_vehicle_no_input" class="smart-fill">4680</span></td>
+        </tr>
+        <tr>
+          <td style="text-align:center; font-weight:bold;">7.</td>
+          <td><b>आवंटित ऑपरेटर एवं हेल्पर</b></td>
+          <td>ऑपरेटर: श्री <span contenteditable="true" id="ord_operator_name" class="smart-fill" data-placeholder="ऑपरेटर का नाम"></span> | हेल्पर: श्री <span contenteditable="true" id="ord_helper_name" class="smart-fill" data-placeholder="हेल्पर का नाम">---</span></td>
+        </tr>
+      </table>
+
+      <div style="font-weight:bold; font-size:9.8pt; margin-top:6px; margin-bottom:3px;">कार्य निष्पादन हेतु अनिवार्य विभागीय निर्देश:</div>
+
+      <ol style="margin-left:18px; line-height:1.55; font-size:9.3pt; text-align:justify; padding-left:0; margin-top:2px; margin-bottom:6px;">
+        <li style="margin-bottom:2px;"><b>दैनिक कार्य अवधि:</b> आवंटित ग्राम में उपस्थित होकर प्रतिदिन <b>08 घंटे</b> के मानक अनुसार गुणवत्तापूर्ण कार्य संपादन सुनिश्चित करें।</li>
+        <li style="margin-bottom:2px;"><b>दैनिक रिपोर्टिंग (WhatsApp):</b> प्रतिदिन कार्य समाप्ति के उपरांत कुल संपादित कार्य (घंटे/रकबा) एवं ट्रैक्टर मीटर रीडिंग की जानकारी अनिवार्य रूप से कार्यालय के अधिकृत WhatsApp नंबर <b>(9109799332)</b> पर प्रेषित करें।</li>
+        <li style="margin-bottom:2px;"><b>मशीन सुरक्षा एवं ईंधन:</b> कार्य पूर्ण होने तक वाहन एवं संलग्न कृषि यंत्र के दैनिक रखरखाव, सुरक्षा, ईंधन (डीजल) एवं औजारों की संपूर्ण व्यक्तिगत जिम्मेदारी संबंधित ऑपरेटर की होगी।</li>
+        <li style="margin-bottom:2px;"><b>लॉगबुक संधारण:</b> लॉगबुक में प्रतिदिन कृषक का पूरा नाम, ग्राम, कार्य के घंटे एवं परिवहन घंटे अनिवार्य रूप से दर्ज कर कृषक के हस्ताक्षर प्राप्त करें।</li>
+      </ol>
+
+      <!-- RIGHT ALIGNED SEAL + DIGITAL SIGNATURE -->
+      <div class="sign-right-wrapper">
+        <div class="digital-sign-seal-box">
+          <div class="sign-sub-badge">✓ Digitally Signed</div>
+          <div class="stylish-manish-sign">Manish</div>
+          <div class="sign-seal-designation">
+            यांत्रिक सहायक<br>
+            कृषि अभियांत्रिकी<br>
+            दक्षिण बस्तर दंतेवाड़ा (छ.ग.)
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:4px; border-top:1px dotted #000; padding-top:5px; font-size:9.3pt;">
+        <div style="display:flex; justify-content:space-between; font-weight:bold;">
+          <div>पृ. क्रमांक / तक. / 2026-27 / <span contenteditable="true" id="ord_dispatch_no" class="smart-fill" style="min-width:35px; color:#000;"></span></div>
+          <div id="lbl_dispatch_date">दंतेवाड़ा, दिनांक: &nbsp;&nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp;&nbsp; / 2026</div>
+        </div>
+
+        <div style="margin-top:4px; font-weight:bold;">प्रतिलिपि सूचनार्थ एवं आवश्यक पालनार्थ प्रेषित:–</div>
+        <div style="margin-top:2px; font-weight:normal; line-height:1.5; font-size:9.2pt;">
+          १. सहायक कृषि अभियंता, कृषि अभियांत्रिकी, दंतेवाड़ा की ओर सादर सूचनार्थ।<br>
+          २. संबंधित श्री <span contenteditable="true" id="ord_operator_copy" class="smart-fill" data-placeholder="ऑपरेटर का नाम"></span>, पदनाम: ऑपरेटर ग्रेड-2 को कड़ाई से पालनार्थ।<br>
+          ३. संबंधित श्री <span contenteditable="true" id="ord_helper_copy" class="smart-fill" data-placeholder="हेल्पर का नाम">---</span>, पदनाम: हेल्पर / क्लीनर को पालनार्थ।<br>
+          ४. कार्यालयीन नस्ती।
+        </div>
+
+        <!-- RIGHT ALIGNED SEAL + DIGITAL SIGNATURE -->
+        <div class="sign-right-wrapper">
+          <div class="digital-sign-seal-box">
+            <div class="sign-sub-badge">✓ Digitally Signed</div>
+            <div class="stylish-manish-sign">Manish</div>
+            <div class="sign-seal-designation">
+              यांत्रिक सहायक<br>
+              कृषि अभियांत्रिकी<br>
+              दक्षिण बस्तर दंतेवाड़ा (छ.ग.)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= 2nd PAGE (PRAPATRA 2 - EXACT SAME AS karye.html) ======================= -->
+    <div class="gov-form form-page-2 page-break-subsequent" style="padding:18px 24px; background:#fff; color:#000; font-family:'Segoe UI', Arial; font-size:10.5pt; line-height:1.45;">
+      <div style="font-size:13.5pt; font-weight:bold; margin-bottom:3px; text-align:center;">
+        कार्यालय सहायक कृषि अभियंता कृषि अभियांत्रिकी दंतेवाड़ा, छत्तीसगढ़
+      </div>
+      <div style="font-size:12.5pt; font-weight:bold; letter-spacing:1px; margin-bottom:10px; text-align:center;">
+        ::कार्यादेश::
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-weight:bold; font-size:10.5pt;">
+        <div>क्रमांक / प्रो. / <span contenteditable="true" id="ord2_pro_no" class="smart-fill" style="min-width:120px;"></span></div>
+        <div id="lbl_order_date2">दिनांक...........................</div>
+      </div>
+
+      <div style="text-align:center; font-weight:bold; font-size:9.5pt; margin-bottom:10px; font-family:'Courier New', monospace;">
+        मूल प्रति / द्वितीय प्रति / तृतीय प्रति
+      </div>
+
+      <div style="margin-bottom:6px; font-weight:bold;">यांत्रिक सहायक</div>
+
+      <p style="text-align:justify; line-height:1.95; font-size:10.5pt;">
+        श्री <span contenteditable="true" id="ord2_farmer_name" class="smart-fill" data-placeholder="कृषक का नाम"></span> 
+        ग्राम <span contenteditable="true" id="ord2_village" class="smart-fill" data-placeholder="ग्राम"></span> 
+        श्रेणी – अ.जा./अ.ज.जा./अन्य पोस्ट <span contenteditable="true" id="ord2_post" class="smart-fill">---</span> 
+        विकास खण्ड <span contenteditable="true" id="ord2_block" class="smart-fill">दंतेवाड़ा</span> 
+        से दिनांक <span contenteditable="true" id="ord2_date" class="smart-fill">..../..../2026</span> को 
+        रुपये <span contenteditable="true" id="ord2_amt" class="smart-fill">0</span> 
+        पैसे <span contenteditable="true" id="ord2_paisa" class="smart-fill">00</span> 
+        भूमि समस्तीकरण डोजर / रोटावेटर / पॉवर टीलर / कल्टीवेटर / यील्ड टेस्टिंग हेतु इस कार्यालय में जमा किया है। 
+        कृपया उनकी जमीन में जो कि ग्राम <span contenteditable="true" id="ord2_land_village" class="smart-fill"></span> 
+        में है। बुल्डोजर द्वारा उपरोक्त कार्य रू. <span contenteditable="true" id="ord2_final_amt" class="smart-fill">0</span> 
+        पैसे <span contenteditable="true" id="ord2_final_paisa" class="smart-fill">00</span> 
+        में बुल्डोजर के आने-जाने का खर्च घटाकर शेष रकम के बराबर करें।
+      </p>
+
+      <div style="margin-top:16px; margin-bottom:14px; display:flex; justify-content:space-between;">
+        <div></div>
+        <div style="text-align:center; font-weight:bold; line-height:1.35;">
+          सहायक कृषि अभियंता<br>कृषि अभियांत्रिकी, दंतेवाड़ा
+        </div>
+      </div>
+
+      <p style="text-align:justify; line-height:1.85; font-size:10pt; border-top:1px solid #000; padding-top:8px;">
+        श्री <span contenteditable="true" id="ord2_operator_bottom" class="smart-fill">रमेश कुमार</span> ट्रेक्टर ड्रायव्हर / ट्रेक्टर नं. <span contenteditable="true" id="ord2_vehicle_bottom" class="smart-fill">4680</span> 
+        श्री <span contenteditable="true" id="ord2_farmer_bottom" class="smart-fill"></span> ग्राम <span contenteditable="true" id="ord2_village_bottom" class="smart-fill"></span> पोस्ट <span contenteditable="true" id="ord2_post_bottom" class="smart-fill">---</span>
+        रू. खेत में <span contenteditable="true" class="smart-fill" style="min-width:30px;"></span> घंटे <span contenteditable="true" class="smart-fill" style="min-width:30px;"></span> मिनट कार्य करें।
+      </p>
+
+      <div class="sign-right-wrapper" style="margin-top:14px; margin-bottom:14px;">
+        <div class="digital-sign-seal-box">
+          <div class="sign-sub-badge">✓ Digitally Signed</div>
+          <div class="stylish-manish-sign">Manish</div>
+          <div class="sign-seal-designation">
+            यांत्रिक सहायक<br>जिला दक्षिण बस्तर दंतेवाड़ा
+          </div>
+        </div>
+      </div>
+
+      <p style="line-height:1.8; font-size:10pt; background:#fafafa; padding:6px 8px; border:1px solid #ddd;">
+        ट्रेक्टर नं. <span contenteditable="true" id="ord2_vehicle_summary" class="smart-fill">4680</span> द्वारा <span contenteditable="true" class="smart-fill" style="min-width:30px;"></span> घंटे <span contenteditable="true" class="smart-fill" style="min-width:30px;"></span> मिनट कार्य किया तथा <span contenteditable="true" class="smart-fill" style="min-width:30px;"></span> घंटे <span contenteditable="true" class="smart-fill" style="min-width:30px;"></span> मिनट ट्रैक्टर से आने में लगा तिथिवार ब्यौरा पृष्ठांकित है।<br>
+        <span style="display:block; text-align:right; font-weight:bold; margin-top:4px;">हस्ताक्षर ट्रैक्टर ऑपरेटर</span>
+      </p>
+
+      <p style="line-height:1.75; text-align:center; font-size:10pt; margin-top:8px; font-weight:bold;">
+        मैं ट्रैक्टर ऑपरेटर से सहमत हूँ तथा कार्य से संतुष्ट हूँ।<br>
+        <span style="display:block; text-align:right; margin-top:4px;">हस्ताक्षर कास्तकार</span>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const ALL_VEHICLES = ["4675", "4679", "4680", "4681", "5513", "5514", "5516", "6085", "0177", "0528"];
+  let ROUTE_FARMERS = [];
+  let SELECTED_INDICES = new Set();
+
+  function setFieldText(id, val) {
+    var el = document.getElementById(id);
+    if (el) el.innerText = (val !== undefined && val !== null) ? val : "";
+  }
+
+  function showToast(msg, isError) {
+    var t = document.getElementById('statusToast');
+    t.style.display = 'block';
+    t.style.background = isError ? '#fef2f2' : '#ecfdf5';
+    t.style.color = isError ? '#b91c1c' : '#065f46';
+    t.style.border = isError ? '1px solid #fecaca' : '1px solid #a7f3d0';
+    t.innerText = msg;
+  }
+
+  function convertNumberToHindiWords(num) {
+    num = Math.floor(Number(num) || 0);
+    if (num === 0) return "शून्य";
+    var ones = ["", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ", "दस", "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस"];
+    var tens = ["", "", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर", "अस्सी", "नब्बे"];
+    function twoDigit(n) {
+      if (n < 20) return ones[n];
+      return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+    }
+    var words = "";
+    if (num >= 100000) { words += twoDigit(Math.floor(num / 100000)) + " लाख "; num %= 100000; }
+    if (num >= 1000) { words += twoDigit(Math.floor(num / 1000)) + " हजार "; num %= 1000; }
+    if (num >= 100) { words += ones[Math.floor(num / 100)] + " सौ "; num %= 100; }
+    if (num > 0) { words += twoDigit(num) + " "; }
+    return words.trim();
+  }
+
+  function onManualAmountEdit(rawText) {
+    var num = parseFloat(String(rawText).replace(/[^\d.]/g, '')) || 0;
+    setFieldText('ord_amount_words', convertNumberToHindiWords(num) + " रुपये मात्र");
+    setFieldText('ord2_amt', Math.floor(num));
+    setFieldText('ord2_final_amt', Math.floor(num));
+  }
+
+  function syncVehicle(vNo) {
+    setFieldText('ord_vehicle_no_input', vNo);
+    setFieldText('ord2_vehicle_bottom', vNo);
+    setFieldText('ord2_vehicle_summary', vNo);
+  }
+
+  function fillTodayDate() {
+    var d = new Date();
+    var day = ("0" + d.getDate()).slice(-2);
+    var month = ("0" + (d.getMonth() + 1)).slice(-2);
+    var year = d.getFullYear().toString();
+    var fullDate = day + "-" + month + "-" + year;
+
+    setFieldText('ord_day', day);
+    setFieldText('ord_month', month);
+    setFieldText('ord_year', year);
+    setFieldText('ord_deposit_date', fullDate);
+    setFieldText('ord2_date', fullDate);
+    document.getElementById('lbl_dispatch_date').innerHTML = "दंतेवाड़ा, दिनांक: " + day + " / " + month + " / " + year;
+    document.getElementById('lbl_order_date2').innerText = "दिनांक: " + fullDate;
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    fillTodayDate();
+
+    var u = SESSION.user;
+    var allowedVehicles = (u.role === 'SUPER_ADMIN' || u.assigned_vehicles.includes('ALL'))
+      ? ALL_VEHICLES
+      : u.assigned_vehicles;
+    var sel = document.getElementById('topVehicleSelect');
+    sel.innerHTML = allowedVehicles.map(function(v) { return '<option value="' + v + '">' + v + '</option>'; }).join('');
+    if (allowedVehicles.length > 0) syncVehicle(allowedVehicles[0]);
+
+    if (u.assigned_block && u.assigned_block !== 'ALL') {
+      setFieldText('ord_block', u.assigned_block);
+      setFieldText('ord2_block', u.assigned_block);
+    }
+
+    // ऑपरेटर का नाम और प्रतिलिपि सिंक
+    document.getElementById('ord_operator_name').addEventListener('input', function() {
+      setFieldText('ord_operator_copy', this.innerText);
+      setFieldText('ord2_operator_bottom', this.innerText);
+    });
+    document.getElementById('ord_helper_name').addEventListener('input', function() {
+      setFieldText('ord_helper_copy', this.innerText);
+    });
+
+    loadRouteFarmers();
+  });
+
+  async function loadRouteFarmers() {
+    var container = document.getElementById('routeListContainer');
+    container.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b; font-size:13px;">लाइव सूची लोड हो रही है...</div>';
+    try {
+      var url = new URL(API_URL);
+      url.searchParams.set('action', 'getDriverRouteData');
+      url.searchParams.set('token', SESSION.token);
+      var res = await fetch(url.toString());
+      var data = await res.json();
+      if (Array.isArray(data)) {
+        ROUTE_FARMERS = data;
+        SELECTED_INDICES.clear();
+        renderRouteList();
+      } else {
+        container.innerHTML = '<div style="color:#b91c1c; padding:12px;">डेटा लोड नहीं हो सका।</div>';
+      }
+    } catch (e) {
+      container.innerHTML = '<div style="color:#b91c1c; padding:12px;">नेटवर्क त्रुटि।</div>';
+    }
+  }
+
+  function renderRouteList() {
+    var q = (document.getElementById('routeSearchInput').value || '').trim().toLowerCase();
+    var container = document.getElementById('routeListContainer');
+    var html = '';
+
+    ROUTE_FARMERS.forEach(function(f, idx) {
+      var searchStr = (f.name + ' ' + f.village + ' ' + f.workType).toLowerCase();
+      if (q && searchStr.indexOf(q) === -1) return;
+
+      var isLocked = f.isDue || f.isFinished || f.balance.indexOf('लेना है') !== -1 || f.balance.indexOf('समाप्त') !== -1;
+      var isChecked = SELECTED_INDICES.has(idx);
+
+      html += `
+        <div class="farmer-item ${isChecked ? 'selected' : ''} ${isLocked ? 'locked' : ''}" onclick="toggleFarmerCheck(${idx}, ${isLocked})">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} ${isLocked ? 'disabled' : ''} onclick="event.stopPropagation(); toggleFarmerCheck(${idx}, ${isLocked})" />
+            <div style="overflow:hidden;">
+              <div style="font-weight:bold; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.name}</div>
+              <div style="font-size:11px; color:#475569;">ग्राम: ${f.village} | ${f.workType}</div>
+            </div>
+          </div>
+          <span class="badge-status ${isLocked ? 'badge-due' : 'badge-ok'}">${isLocked ? '🔒 ' : ''}${f.balance}</span>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html || '<div style="text-align:center; padding:15px; color:#94a3b8; font-size:12px;">कोई कृषक नहीं मिला</div>';
+  }
+
+  function toggleFarmerCheck(idx, isLocked) {
+    var f = ROUTE_FARMERS[idx];
+    if (!f) return;
+
+    if (isLocked) {
+      showToast("🛑 अलर्ट: कृषक \"" + f.name + "\" (" + f.balance + ") का कार्यादेश लॉक है! पहले बकाया राशि जमा करवाएं।", true);
+      return;
+    }
+
+    if (SELECTED_INDICES.has(idx)) {
+      SELECTED_INDICES.delete(idx);
+    } else {
+      SELECTED_INDICES.add(idx);
+    }
+
+    document.getElementById('selectedCountBadge').innerText = SELECTED_INDICES.size + " चयनित";
+    renderRouteList();
+    syncSelectedToWorkOrder();
+  }
+
+  function syncSelectedToWorkOrder() {
+    var selected = Array.from(SELECTED_INDICES).map(function(i) { return ROUTE_FARMERS[i]; });
+    if (selected.length === 0) {
+      setFieldText('ord_farmer_names', '');
+      setFieldText('ord_village', '');
+      setFieldText('ord_amount_num', '0');
+      setFieldText('ord_amount_words', 'शून्य रुपये मात्र');
+      setFieldText('ord2_farmer_name', '');
+      setFieldText('ord2_village', '');
+      setFieldText('ord2_land_village', '');
+      setFieldText('ord2_amt', '0');
+      setFieldText('ord2_final_amt', '0');
+      setFieldText('ord2_farmer_bottom', '');
+      setFieldText('ord2_village_bottom', '');
+      document.getElementById('statusToast').style.display = 'none';
+      return;
+    }
+
+    var primary = selected[0];
+    var farmerDisplay = (selected.length === 1)
+      ? primary.name
+      : (primary.name + " एवं " + (selected.length - 1) + " अन्य कृषक");
+
+    var uniqueVillages = [...new Set(selected.map(function(x) { return x.village; }).filter(Boolean))];
+    var totalAmt = 0;
+    selected.forEach(function(x) {
+      totalAmt += parseFloat(String(x.balance).replace(/[^\d.]/g, '')) || 0;
+    });
+    var roundedAmt = Math.floor(totalAmt);
+    var wType = primary.workType || "कल्टीवेटर जूताई";
+
+    // Prapatra 1 Fill
+    setFieldText('ord_farmer_names', farmerDisplay);
+    setFieldText('ord_village', uniqueVillages.join(', '));
+    setFieldText('ord_work_type', wType);
+    setFieldText('ord_amount_num', roundedAmt);
+    setFieldText('ord_amount_words', convertNumberToHindiWords(roundedAmt) + " रुपये मात्र");
+    if (primary.workDate) setFieldText('ord_deposit_date', primary.workDate);
+
+    // Prapatra 2 Fill
+    setFieldText('ord2_farmer_name', farmerDisplay);
+    setFieldText('ord2_village', primary.village);
+    setFieldText('ord2_land_village', primary.village);
+    setFieldText('ord2_amt', roundedAmt);
+    setFieldText('ord2_final_amt', roundedAmt);
+    setFieldText('ord2_farmer_bottom', farmerDisplay);
+    setFieldText('ord2_village_bottom', primary.village);
+    if (primary.workDate) setFieldText('ord2_date', primary.workDate);
+
+    showToast("✅ लाइव सिंक: " + selected.length + " कृषक (" + farmerDisplay + ") | कुल राशि: ₹ " + roundedAmt, false);
+  }
+
+  async function saveAndAssignOrder() {
+    var farmer = document.getElementById('ord_farmer_names').innerText.trim();
+    var village = document.getElementById('ord_village').innerText.trim();
+    if (!farmer) {
+      showToast("⚠️ कृपया बाईं सूची से कम से कम एक कृषक चुनें या नाम भरें!", true);
+      return;
+    }
+
+    var btn = document.getElementById('btnSaveWO');
+    btn.disabled = true;
+    btn.innerText = "सेव हो रहा है...";
+
+    try {
+      var res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'createWorkOrder',
+          token: SESSION.token,
+          date: document.getElementById('ord_deposit_date').innerText.trim(),
+          block: document.getElementById('ord_block').innerText.trim(),
+          village: village,
+          farmer_name: farmer,
+          vehicle_no: document.getElementById('ord_vehicle_no_input').innerText.trim(),
+          implement: document.getElementById('ord_work_type').innerText.trim(),
+          assigned_user: document.getElementById('topAssignUser').value.trim()
+        })
+      });
+      var json = await res.json();
+      if (json.status === 'success') {
+        setFieldText('ord_serial_no', json.order_id);
+        setFieldText('ord_dispatch_no', json.order_id);
+        setFieldText('ord2_pro_no', json.order_id);
+        showToast("✅ कार्य आदेश (" + json.order_id + ") शीट में सेव हो गया और ऑपरेटर को भेज दिया गया!", false);
+      } else {
+        showToast("❌ " + (json.error || "सेव विफल"), true);
+      }
+    } catch (e) {
+      showToast("❌ नेटवर्क त्रुटि!", true);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "💾 सेव व ऑपरेटर को भेजें";
+    }
+  }
+
+  // EXACT A4 PORTRAIT PRINT ENGINE (PRAPATRA 1 ON PAGE 1, PRAPATRA 2 ON PAGE 2)
+  function printFormOnly() {
+    var formClone = document.getElementById('karyadesh_form_container').cloneNode(true);
+    var editables = formClone.querySelectorAll('.smart-fill');
+    editables.forEach(function(el) {
+      el.removeAttribute('contenteditable');
+      el.style.borderBottom = 'none';
+      el.style.color = '#000';
+      el.style.fontWeight = 'bold';
+      el.style.padding = '0 2px';
+      if (el.innerText.trim() === "") {
+        el.innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+      }
+    });
+
+    var printWindow = window.open('', '_blank', 'height=800,width=940');
+    var htmlContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>कार्यादेश आदेश प्रिंट (A4)</title>
+      <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+      <style>
+        @page {
+          size: A4 portrait;
+          margin: 8mm 12mm;
+        }
+        * { box-sizing: border-box; }
+        body {
+          background: #fff;
+          color: #000;
+          margin: 0;
+          padding: 0;
+          font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .gov-form {
+          padding: 0 !important;
+          background: #fff !important;
+          border: none !important;
+          box-shadow: none !important;
+          margin: 0 !important;
+          max-width: 100% !important;
+        }
+        .page-break-subsequent {
+          page-break-before: always !important;
+          break-before: page !important;
+          margin-top: 0 !important;
+          padding-top: 2mm !important;
+        }
+        .order-meta-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 8px 0 10px 0;
+          font-size: 9.8pt;
+        }
+        .order-meta-table th, .order-meta-table td {
+          border: 1px solid #000 !important;
+          padding: 5px 8px;
+          text-align: left;
+        }
+        .order-meta-table th {
+          background: #f1f5f9 !important;
+          font-weight: bold;
+        }
+        .smart-fill {
+          border-bottom: none !important;
+          color: #000 !important;
+          font-weight: bold !important;
+        }
+        .sign-right-wrapper {
+          width: 100%;
+          display: flex;
+          justify-content: flex-end;
+          margin-top: 10px;
+          margin-bottom: 8px;
+        }
+        .digital-sign-seal-box {
+          position: relative;
+          display: inline-block;
+          text-align: center;
+          min-width: 210px;
+          padding: 7px 12px 4px 12px;
+          border: 1px dashed #1e40af !important;
+          background: #fff !important;
+          border-radius: 6px;
+        }
+        .stylish-manish-sign {
+          font-family: 'Great Vibes', cursive, sans-serif !important;
+          font-size: 26pt !important;
+          color: #0f2b92 !important;
+          line-height: 1 !important;
+          display: inline-block;
+          transform: rotate(-3deg);
+        }
+        .sign-sub-badge {
+          font-size: 7.5pt !important;
+          color: #1e40af !important;
+          font-weight: 700 !important;
+          border-bottom: 1px solid #cbd5e1 !important;
+          padding-bottom: 2px !important;
+          margin-bottom: 4px !important;
+        }
+        .sign-seal-designation {
+          font-size: 10pt !important;
+          font-weight: bold !important;
+          line-height: 1.35 !important;
+          color: #000 !important;
+        }
+      </style>
+    </head>
+    <body>
+      <div>${formClone.innerHTML}</div>
+      <script>
+        window.onload = function() {
+          window.print();
+          setTimeout(function() { window.close(); }, 800);
+        };
+      <\/script>
+    </body>
+    </html>`;
+
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+  }
+</script>
+</body>
+</html>
