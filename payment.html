@@ -86,6 +86,10 @@
     }
     @media (max-width: 1024px) {
       .split-layout { grid-template-columns: 1fr; }
+      .mobile-view-bar { display: flex !important; }
+      .left-panel { position: static !important; }
+      .gov-form { padding: 14px 12px !important; font-size: 9.5pt !important; overflow-x: auto; }
+      .form-inline-input { max-width: 100% !important; }
     }
 
     /* LEFT CONTROL PANEL */
@@ -199,6 +203,12 @@
   </div>
 </div>
 
+<!-- MOBILE VIEW TOGGLE BAR (केवल मोबाइल पर दिखेगा) -->
+<div class="mobile-view-bar no-print" style="display:none; max-width:1400px; margin:0 auto 10px auto; background:#1e293b; padding:5px; border-radius:10px; gap:6px;">
+  <button type="button" id="mobBtnInput" onclick="setMobilePane('INPUT')" style="flex:1; padding:9px; border:none; border-radius:7px; font-weight:bold; font-size:13px; background:#10b981; color:#fff; cursor:pointer; font-family:inherit;">⚡ 1. कृषक खोज व एंट्री</button>
+  <button type="button" id="mobBtnDoc" onclick="setMobilePane('DOC')" style="flex:1; padding:9px; border:none; border-radius:7px; font-weight:bold; font-size:13px; background:transparent; color:#cbd5e1; cursor:pointer; font-family:inherit;">📄 2. A4 प्रपत्र देखें / प्रिंट</button>
+</div>
+
 <div class="split-layout">
   <!-- ================= LEFT PANEL: 3-IN-1 SEARCH + QUICK ENTRY + MINI RECEIPT ================= -->
   <div class="left-panel no-print">
@@ -283,7 +293,7 @@
   </div>
 
   <!-- ================= RIGHT PANEL: EXACT ORIGINAL A4 FORMS ================= -->
-  <div>
+  <div id="rightDocPanel">
 
     <!-- FORM A: PAYMENT IN APPLICATION FORM (EXACT SAME MATTER AS paymentin.html) -->
     <div class="gov-form" id="gov-form-in-print-area">
@@ -401,6 +411,25 @@
   let SELECTED_FARMER = null;
   let LAST_SAVED_RECEIPT = null;
 
+  function setMobilePane(pane) {
+    if (window.innerWidth > 1024) return;
+    const leftP = document.querySelector('.left-panel');
+    const rightP = document.getElementById('rightDocPanel');
+    const bIn = document.getElementById('mobBtnInput');
+    const bDoc = document.getElementById('mobBtnDoc');
+    if (pane === 'DOC') {
+      leftP.style.display = 'none';
+      rightP.style.display = 'block';
+      bDoc.style.background = '#0284c7'; bDoc.style.color = '#fff';
+      bIn.style.background = 'transparent'; bIn.style.color = '#cbd5e1';
+    } else {
+      leftP.style.display = 'flex';
+      rightP.style.display = 'none';
+      bIn.style.background = '#10b981'; bIn.style.color = '#fff';
+      bDoc.style.background = 'transparent'; bDoc.style.color = '#cbd5e1';
+    }
+  }
+
   function numberToHindiWords(num) {
     num = Math.floor(Number(num) || 0);
     if (num === 0) return "शून्य रुपये मात्र";
@@ -432,6 +461,8 @@
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
+    if (window.innerWidth <= 1024) setMobilePane('INPUT');
+
     const d = new Date();
     const todayStr = ("0" + d.getDate()).slice(-2) + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + d.getFullYear();
     document.getElementById('in_date').value = todayStr;
@@ -646,6 +677,7 @@
           ? `✅ पावती सहेजी गई (${recNo})! 'पैसा जमा' शीट में ₹${amt} जोड़ दिया गया है।`
           : `✅ वापसी वाउचर सहेजा गया! 'पैसा जमा' शीट से ₹${amt} घटा दिया गया है।`);
         await loadFarmersDB();
+        if (window.innerWidth <= 1024) setMobilePane('DOC');
       } else {
         alert('❌ त्रुटि: ' + (json.error || 'सेव विफल'));
       }
@@ -700,6 +732,7 @@
 
   // DOWNLOAD PDF (FORM OR RECEIPT)
   function downloadActivePDF() {
+    if (window.innerWidth <= 1024) setMobilePane('DOC');
     const targetId = CURRENT_MODE === 'IN' ? 'gov-form-in-print-area' : 'gov-form-out-print-area';
     const el = document.getElementById(targetId);
     const fname = (document.getElementById('qName').value.trim() || 'Prapatra') + '_' + CURRENT_MODE + '.pdf';
