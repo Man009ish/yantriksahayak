@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>पैसा जमा व वापसी स्टूडियो - यांत्रिक सहायक 2.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- HTML2PDF for direct PDF generation & sharing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans Devanagari', Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 12px;
+      color: #0f172a;
+    }
+
+    /* TOP SWITCHER & ACTION BAR */
+    .studio-header {
+      max-width: 1400px;
+      margin: 0 auto 12px auto;
+      background: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .mode-switcher {
+      display: flex;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .switch-btn {
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: #475569;
+    }
+    .switch-btn.active-in { background: #047857; color: #fff; box-shadow: 0 2px 5px rgba(4,120,87,0.3); }
+    .switch-btn.active-out { background: #dc2626; color: #fff; box-shadow: 0 2px 5px rgba(220,38,38,0.3); }
+
+    .action-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #fff;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-green { background: #047857; }
+    .btn-red { background: #dc2626; }
+    .btn-blue { background: #0284c7; }
+    .btn-purple { background: #6d28d9; }
+    .btn-wa { background: #16a34a; }
+
+    /* SPLIT SCREEN GRID */
+    .split-layout {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .split-layout { grid-template-columns: 1fr; }
+    }
+
+    /* LEFT CONTROL PANEL */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 10px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .search-input:focus { border-color: #047857; outline: none; }
+    .suggestions-list {
+      max-height: 190px;
+      overflow-y: auto;
+      margin-top: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      display: none;
+    }
+    .sug-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .sug-item:hover { background: #ecfdf5; }
+
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .q-field label { display: block; font-size: 11px; font-weight: bold; color: #475569; margin-bottom: 3px; }
+    .q-field input, .q-field select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    /* MINI RECEIPT PREVIEW CARD */
+    .mini-receipt {
+      background: #fffbeb;
+      border: 1.5px dashed #d97706;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+    }
+    .rcpt-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+    /* RIGHT PANEL: OFFICIAL A4 GOV FORMS (EXACT ORIGINAL MATTER) */
+    .gov-form {
+      background: #fff;
+      padding: 24px 30px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+      color: #000;
+      font-size: 11pt;
+      line-height: 1.65;
+    }
+    .form-inline-input {
+      border: none;
+      border-bottom: 1px dashed #000;
+      background: transparent;
+      color: #1e3a8a;
+      font-weight: bold;
+      text-align: center;
+      padding: 1px 4px;
+      font-family: inherit;
+      font-size: 10.5pt;
+    }
+    .form-row { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbz6WavM44HK3wsK5aXEP5V-lrYtTlRGsZwhXscQb8ZxPstdXZqqNqX8k8wyp1OrlColYQ/exec";
+  const SESSION = JSON.parse(localStorage.getItem('ys_session') || 'null');
+  if (!SESSION || !SESSION.token) {
+    window.top.location.href = './index.html';
+  }
+</script>
+
+<!-- TOP BAR: SWITCHER + SAVE/PRINT/PDF/WHATSAPP -->
+<div class="studio-header no-print">
+  <div class="mode-switcher">
+    <button type="button" id="btnModeIn" class="switch-btn active-in" onclick="switchMode('IN')">📥 पैसा जमा (Payment In)</button>
+    <button type="button" id="btnModeOut" class="switch-btn" onclick="switchMode('OUT')">💸 पैसा वापस (Payment Out)</button>
+  </div>
+
+  <div class="action-btns">
+    <button type="button" id="btnPrimarySave" class="btn btn-green" onclick="handlePrimarySave()">💾 लेजर में सहेजें (+ जोड़ें)</button>
+    <button type="button" class="btn btn-blue" onclick="printActiveA4Form()">🖨️ आवेदन/वापसी प्रपत्र प्रिंट (A4)</button>
+    <button type="button" class="btn btn-purple" onclick="downloadActivePDF()">📄 PDF डाउनलोड / शेयर</button>
+  </div>
+</div>
+
+<div class="split-layout">
+  <!-- ================= LEFT PANEL: 3-IN-1 SEARCH + QUICK ENTRY + MINI RECEIPT ================= -->
+  <div class="left-panel no-print">
+
+    <!-- 3-IN-1 SEARCH BOX -->
+    <div class="card">
+      <div style="font-weight:bold; font-size:13.5px; color:#065f46; margin-bottom:6px;">
+        🔍 3-in-1 स्मार्ट खोज (नाम / मोबाइल / ग्राम)
+      </div>
+      <input type="text" id="smartSearchInput" class="search-input" placeholder="कृषक नाम, मोबाइल नं. या ग्राम लिखें..." oninput="runSmartSearch()" />
+      <div id="searchSuggestions" class="suggestions-list"></div>
+
+      <div id="selectedFarmerBadge" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:#ecfdf5; border:1px solid #6ee7b7; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="badgeName" style="color:#065f46;"></strong>
+          <button type="button" onclick="clearSelectedFarmer()" style="border:none; background:#fee2e2; color:#991b1b; border-radius:4px; padding:2px 6px; font-size:11px; cursor:pointer;">नया कृषक ✕</button>
+        </div>
+        <div id="badgeMeta" style="color:#334155; margin-top:2px;"></div>
+      </div>
+    </div>
+
+    <!-- QUICK ENTRY CARD -->
+    <div class="card" id="quickEntryCard">
+      <div id="quickCardTitle" style="font-weight:bold; font-size:13.5px; color:#047857; margin-bottom:4px;">
+        ⚡ त्वरित आवक एंट्री (पुराने खाते में जुड़ेगा)
+      </div>
+      <div class="quick-grid">
+        <div class="q-field" style="grid-column: span 2;">
+          <label>कृषक का नाम *</label>
+          <input type="text" id="qName" oninput="syncAllFields()" placeholder="कृषक / पिता का नाम" />
+        </div>
+        <div class="q-field">
+          <label>ग्राम *</label>
+          <input type="text" id="qVillage" oninput="syncAllFields()" placeholder="ग्राम नाम" />
+        </div>
+        <div class="q-field">
+          <label>मोबाइल नंबर</label>
+          <input type="text" id="qMobile" oninput="syncAllFields()" placeholder="10 अंक मोबाइल" />
+        </div>
+        <div class="q-field">
+          <label id="qAmtLabel">जमा राशि (₹) *</label>
+          <input type="number" id="qAmount" oninput="syncAllFields()" placeholder="0" style="color:#047857; font-size:15px;" />
+        </div>
+        <div class="q-field" id="qWorkBox">
+          <label>कार्य का प्रकार</label>
+          <select id="qWork" onchange="syncAllFields()">
+            <option value="कल्टीवेटर">कल्टीवेटर</option>
+            <option value="रोटावेटर">रोटावेटर</option>
+            <option value="रीजमेकर">रीजमेकर</option>
+            <option value="डोजिंग">डोजिंग</option>
+            <option value="एम0बी०प्लाऊ">एम0बी०प्लाऊ</option>
+            <option value="थ्रेशर">थ्रेशर</option>
+            <option value="अकृषि">अकृषि</option>
+          </select>
+        </div>
+        <div class="q-field" id="qReceiverBox" style="display:none;">
+          <label>प्राप्तकर्ता का नाम</label>
+          <input type="text" id="qReceiver" oninput="syncAllFields()" placeholder="कृषक स्वयं" />
+        </div>
+      </div>
+    </div>
+
+    <!-- MINI RECEIPT CARD + PRINT / PDF / WHATSAPP -->
+    <div class="mini-receipt" id="miniReceiptBox">
+      <div style="text-align:center; font-weight:bold; color:#92400e; border-bottom:1px solid #fcd34d; padding-bottom:4px; margin-bottom:6px;">
+        🧾 लाइव पावती रसीद (Mini Receipt)
+      </div>
+      <div class="rcpt-line"><span>रसीद / वाउचर क्र.:</span><strong id="mrRecNo">Auto-Gen</strong></div>
+      <div class="rcpt-line"><span>दिनांक:</span><strong id="mrDate">--</strong></div>
+      <div class="rcpt-line"><span>कृषक:</span><strong id="mrName">--</strong></div>
+      <div class="rcpt-line"><span>ग्राम:</span><strong id="mrVillage">--</strong></div>
+      <div class="rcpt-line"><span>राशि:</span><strong id="mrAmt" style="color:#047857; font-size:14px;">₹ 0/-</strong></div>
+      <div id="mrWords" style="font-size:11px; color:#1e3a8a; font-weight:bold; margin-top:4px;">शब्दों में: शून्य रुपये मात्र</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px;">
+        <button type="button" class="btn btn-blue" style="padding:7px; font-size:11.5px; justify-content:center;" onclick="printMiniReceipt()">🖨️ रसीद प्रिंट</button>
+        <button type="button" class="btn btn-purple" style="padding:7px; font-size:11.5px; justify-content:center;" onclick="downloadReceiptPDF()">📄 रसीद PDF</button>
+        <button type="button" class="btn btn-wa" style="padding:7px; font-size:11.5px; justify-content:center;" onclick="shareOnWhatsApp()">💬 WhatsApp</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= RIGHT PANEL: EXACT ORIGINAL A4 FORMS ================= -->
+  <div>
+
+    <!-- FORM A: PAYMENT IN APPLICATION FORM (EXACT SAME MATTER AS paymentin.html) -->
+    <div class="gov-form" id="gov-form-in-print-area">
+      <div style="font-size: 13.5pt; font-weight: bold; line-height: 1.5; text-align: center; text-decoration: underline; margin-bottom: 20px;">
+        बुलडोजर चैन टाईप ट्रैक्टर / एयर कम्प्रेशर / रोटावेटर / पावर टिलर कम्बाईन<br>
+        हार्वेस्टर / रीपर मशीन एवं ट्रैक्टर से कार्य कराने हेतु आवेदन-पत्र
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-bottom: 18px; width: 100%; font-weight: bold; line-height: 1.5;">
+        <div>प्रति,<br>&nbsp;&nbsp;&nbsp;&nbsp;सहायक कृषि अभियंता,<br>&nbsp;&nbsp;&nbsp;&nbsp;कृषि अभियांत्रिकी,<br>&nbsp;&nbsp;&nbsp;&nbsp;बीजापुर रोड, गीदम, जिला-दंतेवाड़ा (छ.ग.)</div>
+        <div>दिनांक- <input type="text" id="in_date" class="form-inline-input" style="width:110px;"></div>
+      </div>
+
+      <div class="form-row">1. आवेदक का नाम: &nbsp;<input type="text" id="in_name" class="form-inline-input" style="flex:1; min-width:180px;">&nbsp; 2. श्रेणी-अ.जा. / अ.ज.जा. / अन्य: &nbsp;<input type="text" id="in_cat" class="form-inline-input" value="अ.ज.जा." style="width:120px;"></div>
+
+      <div class="form-row">3. निवास स्थान ग्राम- &nbsp;<input type="text" id="in_vil" class="form-inline-input" style="width:120px;">&nbsp; पोस्ट- &nbsp;<input type="text" id="in_post" class="form-inline-input" style="width:100px;">&nbsp; विकासखण्ड- &nbsp;<input type="text" id="in_block" class="form-inline-input" value="दंतेवाड़ा" style="width:110px;"></div>
+
+      <div class="form-row">4. तहसील एवं जिला: &nbsp;<input type="text" id="in_dist" class="form-inline-input" value="दंतेवाड़ा" style="width:220px;"></div>
+
+      <div class="form-row" style="font-weight: bold; background: #f8fafc; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
+        5. उस भूमि की जानकारी जहां मशीन चाहिये (ग्राम का नाम): &nbsp;<input type="text" id="in_land_vil" class="form-inline-input" style="width:120px;">&nbsp; विकासखंड: &nbsp;<input type="text" id="in_land_block" class="form-inline-input" value="दंतेवाड़ा" style="width:110px;">
+      </div>
+
+      <div class="form-row">&nbsp;&nbsp;&nbsp;&nbsp;जिला: &nbsp;<input type="text" id="in_land_dist" class="form-inline-input" value="दंतेवाड़ा" style="width:100px;">&nbsp; तहसील: &nbsp;<input type="text" id="in_land_tah" class="form-inline-input" value="दंतेवाड़ा" style="width:100px;">&nbsp; पटवारी हल्का नं.: &nbsp;<input type="text" id="in_pgh" class="form-inline-input" style="width:60px;"></div>
+
+      <div class="form-row">&nbsp;&nbsp;&nbsp;&nbsp;ग्राम: &nbsp;<input type="text" id="in_land_gram" class="form-inline-input" style="width:180px;">&nbsp; खसरा नं.: &nbsp;<input type="text" id="in_khasra" class="form-inline-input" style="width:130px;">&nbsp; जमीन का रकबा: &nbsp;<input type="text" id="in_rakba" class="form-inline-input" style="width:120px;"></div>
+
+      <div class="form-row">6. किस कार्य हेतु मशीन की आवश्यकता है (विवरण): &nbsp;<input type="text" id="in_work_disp" class="form-inline-input" value="कल्टीवेटर" style="width:200px;"></div>
+      <div class="form-row">7. नलकूप परीक्षण की स्थिति में पंजीयन क्रमांक: &nbsp;<input type="text" id="in_dist_reg" class="form-inline-input" style="width:220px;"></div>
+      <div class="form-row">8. मशीन द्वारा कितना कार्य कराया जाना है: &nbsp;<input type="text" id="in_work_qty" class="form-inline-input" style="width:220px;"></div>
+
+      <div class="form-row">9. अग्रिम जमा की जा रही राशि रू.: &nbsp;<input type="text" id="in_amt_disp" class="form-inline-input" style="width:100px; color:#047857;" value="0">&nbsp; नगद / बैंक ड्राफ्ट से। &nbsp;शब्दों में: &nbsp;<input type="text" id="in_amount_words_lbl" class="form-inline-input" style="width:220px;" value="शून्य रुपये मात्र"></div>
+
+      <div style="margin-bottom: 14px; font-style: italic; color: #334155; text-align: justify;">10. कार्य कराने संबंधी जो विभागीय नियम है उनको मैंने समझ लिया है जिसका पालन मैं पूर्ण रूप से करूंगा। अग्रिम राशि जमा की जावे।</div>
+
+      <div class="form-row">11. कृषक का मोबाइल नम्बर: &nbsp;<input type="text" id="in_mob" class="form-inline-input" style="width:220px;"></div>
+
+      <div style="margin-top: 30px; margin-bottom: 25px; display: flex; justify-content: space-between;">
+        <div><b>हस्ताक्षर</b><br>कृषि अभि. / सहा.कृषि अभियंता / यांत्रिकीय सहायक</div>
+        <div style="text-align: right;"><b>आवेदक के हस्ताक्षर</b><br>नाम: <span id="lbl_sign_name" style="text-decoration: underline; font-weight: bold;">_______</span><br>मो.: <span id="lbl_sign_mob" style="font-weight: bold;">_______</span></div>
+      </div>
+
+      <div style="border-top: 2px dashed #000; padding-top: 12px; font-size: 9.8pt; color:#334155; line-height:1.55; text-align: justify;">
+        <div style="text-align: center; font-weight: bold; margin-bottom: 8px; font-size: 10.5pt; color:#000;">आवेदक के लिए अन्य शर्तें</div>
+        १. मशीन प्रथम आवे प्रथम पावे के आधार पर प्रदाय की जावेगी, परंतु कृषि अभियंता / सहायक कृषि अभियंता / यांत्रिक सहायक को यह अधिकार होगा कि वह मशीन अपने विवेक अनुसार प्रदाय करेंगे या हटा लेंगे।<br>
+        २. कार्य संपादन की अवधि में कार्य स्थल पर आवेदक स्वयं या उसका प्रतिनिधि उपस्थित रहेगा जिससे मशीन निर्धारित समय तक चलाई जा सके।<br>
+        ३. यदि मशीन के नीचे पत्थर ठूंठ आदि पाये गये तो कार्य स्थल से मशीन तत्काल हटा ली जावेगी।<br>
+        ४. यदि एक कार्य सीजन की अग्रिम की राशि शेष रहती है तो वह अगले सीजन के लिए अग्रिम नहीं मानी जावेगी।<br>
+        ५. अग्रिम जमा की राशि के विरुद्ध कार्य संपादित होने के पश्चात् अधिकतम 25% ही कार्य और बढ़ाया जा सकेगा।<br>
+        <div style="text-align: right; margin-top: 22px; font-weight: bold; color:#000;">आवेदक के हस्ताक्षर</div>
+      </div>
+    </div>
+
+    <!-- FORM B: PAYMENT OUT REFUND FORM (EXACT SAME MATTER AS paymentout.html) -->
+    <div class="gov-form" id="gov-form-out-print-area" style="display:none;">
+      <div style="font-size: 13.5pt; font-weight: bold; text-align: center; line-height: 1.5; text-decoration: underline; margin-bottom: 20px;">
+        कार्यालय सहायक कृषि अभियंता, कृषि अभियांत्रिकी दंतेवाड़ा (छ.ग.)<br>
+        <span style="font-size:12pt; text-decoration:none;">जमा राशि वापसी एवं प्रमाण पत्र</span>
+      </div>
+
+      <div class="form-row">
+        कृषक का नाम: &nbsp;<input type="text" id="out_name" class="form-inline-input" style="width:240px;">&nbsp;
+        ग्राम: &nbsp;<input type="text" id="out_vil" class="form-inline-input" style="width:110px;">&nbsp;
+        जिला: &nbsp;<input type="text" id="out_dist_print" class="form-inline-input" value="दंतेवाड़ा" style="width:90px;">
+      </div>
+
+      <div class="form-row">
+        मूल जमा रसीद / कार्यादेश क्रमांक: &nbsp;<input type="text" id="out_receipt_no_disp" class="form-inline-input" style="width:170px;">&nbsp;
+        दिनांक: &nbsp;<input type="text" id="out_receipt_date_disp" class="form-inline-input" style="width:130px;">
+      </div>
+
+      <div style="margin: 14px 0; font-weight: bold; line-height: 1.7;">
+        <div style="text-decoration: underline; margin-bottom: 5px;">वापसी का कारण (उपयुक्त बॉक्स में [ ✓ ] का निशान लगाएँ):</div>
+        <div><input type="checkbox" id="chk_reason_1" checked> खेत पर मशीनरी कार्य संपादन उपरांत शेष बची अतिरिक्त अग्रिम राशि की वापसी।</div>
+        <div><input type="checkbox" id="chk_reason_2"> अपरिहार्य कारणों से बिना कार्य संपादन कराए, संपूर्ण जमा अग्रिम राशि की वापसी।</div>
+      </div>
+
+      <p style="margin-top: 16px; line-height:2; font-size:11pt; text-align: justify;">
+        आज दिनांक को उक्त कृषक को कार्यालयीन मिलान उपरांत कुल राशि रू. <span id="lbl_amt_num" style="font-weight:bold; text-decoration:underline;">0</span>
+        (शब्दों में रुपये: <span id="lbl_amt_words" style="font-weight:bold; text-decoration:underline;">शून्य रुपये मात्र</span>) आधिकारिक रूप से वापस किया गया।
+      </p>
+
+      <div style="margin-top: 30px; display: flex; justify-content: space-between;">
+        <div></div>
+        <div style="text-align:right; line-height: 1.7;">
+          <b>राशि वापस करने वाले अधिकारी/कर्मचारी के हस्ताक्षर</b><br>पदनाम: यांत्रिक सहायक, दंतेवाड़ा
+        </div>
+      </div>
+
+      <div style="margin-top: 25px; border-top: 2px dashed #000; padding-top: 18px;">
+        <div style="font-size:12pt; font-weight:bold; margin-bottom: 12px; text-align: center;">प्राप्ति प्रमाण पत्र / पावती (कृषक द्वारा)</div>
+        <p style="line-height:2; font-size:11pt; text-align: justify;">
+          यह प्रमाणित किया जाता है कि मैं श्री <span id="lbl_f_name" style="font-weight:bold; text-decoration:underline;">_______</span>
+          ग्राम <span id="lbl_f_vil" style="font-weight:bold; text-decoration:underline;">_______</span> जिला दंतेवाड़ा ने आज दिनांक को इस कार्यालय से अपनी जमा राशि में से कुल रुपये
+          <span id="lbl_f_amt" style="font-weight:bold; text-decoration:underline;">0</span> (शब्दों में रुपये: <span id="lbl_f_words" style="font-style:italic; font-weight:bold; text-decoration:underline;">शून्य रुपये मात्र</span>)
+          पूर्ण रूपेण प्राप्त कर लिया है। अब इस रसीद/कार्यादेश के संबंध में मेरा कोई भी दावा कार्यालयीन स्तर पर शेष बकाया नहीं है।
+        </p>
+        <div style="margin-top: 30px; display: flex; justify-content: space-between;">
+          <div></div>
+          <div style="text-align:right; line-height: 1.7;">
+            <b>कृषक / प्राप्तकर्ता के हस्ताक्षर / अंगूठे का निशान</b><br>
+            नाम: <span id="lbl_out_sign_name" style="font-weight:bold; text-decoration:underline;">_______</span><br>
+            मोबाईल नंबर: <span id="lbl_out_sign_mob" style="font-weight:bold; text-decoration:underline;">_______</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let CURRENT_MODE = 'IN'; // 'IN' or 'OUT'
+  let FARMERS_LIST = [];
+  let SELECTED_FARMER = null;
+  let LAST_SAVED_RECEIPT = null;
+
+  function numberToHindiWords(num) {
+    num = Math.floor(Number(num) || 0);
+    if (num === 0) return "शून्य रुपये मात्र";
+    const ones = ["", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ", "दस", "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस"];
+    const tens = ["", "", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर", "अस्सी", "नब्बे"];
+    function twoDigit(n) {
+      if (n < 20) return ones[n];
+      return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+    }
+    let words = "";
+    if (num >= 100000) { words += twoDigit(Math.floor(num / 100000)) + " लाख "; num %= 100000; }
+    if (num >= 1000) { words += twoDigit(Math.floor(num / 1000)) + " हजार "; num %= 1000; }
+    if (num >= 100) { words += ones[Math.floor(num / 100)] + " सौ "; num %= 100; }
+    if (num > 0) { words += twoDigit(num) + " "; }
+    return words.trim() + " रुपये मात्र";
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    const d = new Date();
+    const todayStr = ("0" + d.getDate()).slice(-2) + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + d.getFullYear();
+    document.getElementById('in_date').value = todayStr;
+    document.getElementById('out_receipt_date_disp').value = todayStr;
+    document.getElementById('mrDate').innerText = todayStr;
+
+    // Non-admin को Payment Out स्विचर लॉक करें
+    if (SESSION.user.role !== 'SUPER_ADMIN') {
+      document.getElementById('btnModeOut').style.display = 'none';
+    }
+
+    await loadFarmersDB();
+    syncAllFields();
+  });
+
+  async function loadFarmersDB() {
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', 'getAllFarmers');
+      url.searchParams.set('token', SESSION.token);
+      const res = await fetch(url.toString());
+      const data = await res.json();
+      if (Array.isArray(data)) FARMERS_LIST = data;
+    } catch (e) {}
+  }
+
+  // SWITCHER: IN <-> OUT
+  function switchMode(mode) {
+    CURRENT_MODE = mode;
+    const btnIn = document.getElementById('btnModeIn');
+    const btnOut = document.getElementById('btnModeOut');
+    const btnSave = document.getElementById('btnPrimarySave');
+
+    if (mode === 'IN') {
+      btnIn.className = 'switch-btn active-in';
+      btnOut.className = 'switch-btn';
+      btnSave.className = 'btn btn-green';
+      btnSave.innerHTML = '💾 लेजर में सहेजें (+ जोड़ें)';
+      document.getElementById('quickCardTitle').innerText = '⚡ त्वरित आवक एंट्री (पुराने खाते में जुड़ेगा)';
+      document.getElementById('quickCardTitle').style.color = '#047857';
+      document.getElementById('qAmtLabel').innerText = 'जमा राशि (₹) *';
+      document.getElementById('qAmount').style.color = '#047857';
+      document.getElementById('qWorkBox').style.display = 'block';
+      document.getElementById('qReceiverBox').style.display = 'none';
+      document.getElementById('gov-form-in-print-area').style.display = 'block';
+      document.getElementById('gov-form-out-print-area').style.display = 'none';
+      document.getElementById('mrAmt').style.color = '#047857';
+    } else {
+      btnIn.className = 'switch-btn';
+      btnOut.className = 'switch-btn active-out';
+      btnSave.className = 'btn btn-red';
+      btnSave.innerHTML = '💸 वापसी सेव करें (- घटाएं)';
+      document.getElementById('quickCardTitle').innerText = '💸 त्वरित जावक वापसी (खाते से घटेगा)';
+      document.getElementById('quickCardTitle').style.color = '#dc2626';
+      document.getElementById('qAmtLabel').innerText = 'वापसी राशि (₹) *';
+      document.getElementById('qAmount').style.color = '#dc2626';
+      document.getElementById('qWorkBox').style.display = 'none';
+      document.getElementById('qReceiverBox').style.display = 'block';
+      document.getElementById('gov-form-in-print-area').style.display = 'none';
+      document.getElementById('gov-form-out-print-area').style.display = 'block';
+      document.getElementById('mrAmt').style.color = '#dc2626';
+    }
+    syncAllFields();
+  }
+
+  // 3-IN-1 SMART SEARCH (NAME + MOBILE + VILLAGE)
+  function runSmartSearch() {
+    const q = document.getElementById('smartSearchInput').value.trim().toLowerCase();
+    const box = document.getElementById('searchSuggestions');
+    if (q.length < 1) {
+      box.style.display = 'none';
+      return;
+    }
+
+    const matches = FARMERS_LIST.filter(f =>
+      (f.name && f.name.toLowerCase().includes(q)) ||
+      (f.mobile && f.mobile.toLowerCase().includes(q)) ||
+      (f.village && f.village.toLowerCase().includes(q))
+    ).slice(0, 25);
+
+    if (matches.length === 0) {
+      box.innerHTML = '<div class="sug-item" style="color:#64748b;">कोई पुराना कृषक नहीं मिला — नीचे नया नाम लिखकर सीधे सेव करें</div>';
+    } else {
+      box.innerHTML = matches.map((f, idx) => `
+        <div class="sug-item" onclick='pickFarmer(${JSON.stringify(f).replace(/'/g, "&#39;")})'>
+          <div style="font-weight:bold; color:#0f172a;">👤 ${f.name}</div>
+          <div style="font-size:11px; color:#475569;">🏡 ग्राम: ${f.village || '-'} | 📱 ${f.mobile || '-'} | <strong style="color:${f.dueColor}">${f.dueText}</strong></div>
+        </div>
+      `).join('');
+    }
+    box.style.display = 'block';
+  }
+
+  function pickFarmer(f) {
+    SELECTED_FARMER = f;
+    document.getElementById('searchSuggestions').style.display = 'none';
+    document.getElementById('smartSearchInput').value = f.name;
+
+    document.getElementById('qName').value = f.name;
+    document.getElementById('qVillage').value = f.village || '';
+    document.getElementById('qMobile').value = f.mobile || '';
+    document.getElementById('qReceiver').value = f.name;
+
+    const badge = document.getElementById('selectedFarmerBadge');
+    badge.style.display = 'block';
+    document.getElementById('badgeName').innerText = '✓ पुराना खाता चयनित: ' + f.name;
+    document.getElementById('badgeMeta').innerText = `ग्राम: ${f.village || '-'} | वर्तमान स्थिति: ${f.dueText}`;
+
+    // यदि Payment Out मोड है और "देना है" शेष है तो वापसी राशि ऑटो भरें
+    if (CURRENT_MODE === 'OUT' && f.dueText.includes('देना है')) {
+      const bal = parseFloat(f.dueText.replace(/[^\d.]/g, '')) || 0;
+      document.getElementById('qAmount').value = Math.floor(bal);
+    }
+
+    syncAllFields();
+  }
+
+  function clearSelectedFarmer() {
+    SELECTED_FARMER = null;
+    document.getElementById('selectedFarmerBadge').style.display = 'none';
+    document.getElementById('smartSearchInput').value = '';
+    document.getElementById('qName').value = '';
+    document.getElementById('qVillage').value = '';
+    document.getElementById('qMobile').value = '';
+    document.getElementById('qAmount').value = '';
+    syncAllFields();
+  }
+
+  function syncAllFields() {
+    const name = document.getElementById('qName').value.trim();
+    const vil = document.getElementById('qVillage').value.trim();
+    const mob = document.getElementById('qMobile').value.trim();
+    const amt = parseFloat(document.getElementById('qAmount').value) || 0;
+    const work = document.getElementById('qWork').value;
+    const rec = document.getElementById('qReceiver').value.trim() || name;
+    const words = numberToHindiWords(amt);
+
+    // Sync Mini Receipt
+    document.getElementById('mrName').innerText = name || '--';
+    document.getElementById('mrVillage').innerText = vil || '--';
+    document.getElementById('mrAmt').innerText = '₹ ' + amt.toLocaleString('en-IN') + '/-';
+    document.getElementById('mrWords').innerText = 'शब्दों में: ' + words;
+
+    // Sync Payment In A4 Form
+    document.getElementById('in_name').value = name;
+    document.getElementById('in_vil').value = vil;
+    document.getElementById('in_land_vil').value = vil;
+    document.getElementById('in_land_gram').value = vil;
+    document.getElementById('in_mob').value = mob;
+    document.getElementById('in_work_disp').value = work;
+    document.getElementById('in_amt_disp').value = amt;
+    document.getElementById('in_amount_words_lbl').value = words;
+    document.getElementById('lbl_sign_name').innerText = name || '_______';
+    document.getElementById('lbl_sign_mob').innerText = mob || '_______';
+
+    // Sync Payment Out A4 Form
+    document.getElementById('out_name').value = name;
+    document.getElementById('out_vil').value = vil;
+    document.getElementById('lbl_amt_num').innerText = amt.toLocaleString('en-IN');
+    document.getElementById('lbl_amt_words').innerText = words;
+    document.getElementById('lbl_f_name').innerText = name || '_______';
+    document.getElementById('lbl_f_vil').innerText = vil || '_______';
+    document.getElementById('lbl_f_amt').innerText = amt.toLocaleString('en-IN');
+    document.getElementById('lbl_f_words').innerText = words;
+    document.getElementById('lbl_out_sign_name').innerText = rec || '_______';
+    document.getElementById('lbl_out_sign_mob').innerText = mob || '_______';
+  }
+
+  async function handlePrimarySave() {
+    const name = document.getElementById('qName').value.trim();
+    const vil = document.getElementById('qVillage').value.trim();
+    const mob = document.getElementById('qMobile').value.trim();
+    const amt = parseFloat(document.getElementById('qAmount').value) || 0;
+
+    if (!name || amt <= 0) {
+      return alert('⚠️ कृपया कृषक का नाम और मान्य राशि (₹) दर्ज करें!');
+    }
+
+    const btn = document.getElementById('btnPrimarySave');
+    btn.disabled = true;
+    btn.innerText = 'सहेजा जा रहा है...';
+
+    try {
+      const payload = CURRENT_MODE === 'IN'
+        ? {
+            action: 'savePaymentIn',
+            token: SESSION.token,
+            farmer_name: name,
+            village: vil,
+            mobile: mob,
+            amount: amt,
+            work_type: document.getElementById('qWork').value
+          }
+        : {
+            action: 'savePaymentOut',
+            token: SESSION.token,
+            farmer_name: name,
+            village: vil,
+            refund_amt: amt,
+            receiver_name: document.getElementById('qReceiver').value.trim() || name,
+            receiver_mobile: mob
+          };
+
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const json = await res.json();
+
+      if (json.status === 'success') {
+        const recNo = json.rec_no || ('यस/2026-27/' + Math.floor(100 + Math.random() * 900));
+        document.getElementById('mrRecNo').innerText = recNo;
+        LAST_SAVED_RECEIPT = { recNo, name, vil, mob, amt, mode: CURRENT_MODE, work: document.getElementById('qWork').value };
+        alert(CURRENT_MODE === 'IN'
+          ? `✅ पावती सहेजी गई (${recNo})! 'पैसा जमा' शीट में ₹${amt} जोड़ दिया गया है।`
+          : `✅ वापसी वाउचर सहेजा गया! 'पैसा जमा' शीट से ₹${amt} घटा दिया गया है।`);
+        await loadFarmersDB();
+      } else {
+        alert('❌ त्रुटि: ' + (json.error || 'सेव विफल'));
+      }
+    } catch (e) {
+      alert('❌ नेटवर्क त्रुटि!');
+    } finally {
+      btn.disabled = false;
+      switchMode(CURRENT_MODE);
+    }
+  }
+
+  // PRINT FULL A4 APPLICATION / REFUND FORM
+  function printActiveA4Form() {
+    const targetId = CURRENT_MODE === 'IN' ? 'gov-form-in-print-area' : 'gov-form-out-print-area';
+    const clone = document.getElementById(targetId).cloneNode(true);
+    clone.querySelectorAll('input').forEach(inp => {
+      const span = document.createElement('span');
+      span.style.borderBottom = '1px dashed #000';
+      span.style.fontWeight = 'bold';
+      span.style.padding = '0 6px';
+      span.innerText = inp.value || '_______';
+      inp.replaceWith(span);
+    });
+
+    const w = window.open('', '_blank', 'width=900,height=750');
+    w.document.write(`<!DOCTYPE html><html><head><title>A4 प्रपत्र प्रिंट</title><style>@page{size:A4 portrait;margin:12mm;}body{font-family:Arial,sans-serif;color:#000;line-height:1.6;}.form-row{display:flex;flex-wrap:wrap;margin-bottom:12px;}</style></head><body>${clone.innerHTML}<script>window.onload=function(){window.print();setTimeout(()=>window.close(),600);}<\/script></body></html>`);
+    w.document.close();
+  }
+
+  // PRINT MINI RECEIPT
+  function printMiniReceipt() {
+    const rNo = document.getElementById('mrRecNo').innerText;
+    const dt = document.getElementById('mrDate').innerText;
+    const nm = document.getElementById('mrName').innerText;
+    const vl = document.getElementById('mrVillage').innerText;
+    const am = document.getElementById('mrAmt').innerText;
+    const wd = document.getElementById('mrWords').innerText;
+    const title = CURRENT_MODE === 'IN' ? 'आवक पावती रसीद' : 'जावक राशि वापसी वाउचर';
+
+    const w = window.open('', '_blank', 'width=480,height=600');
+    w.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;margin:12px 0;}td{border:1px solid #000;padding:8px;}</style></head><body>
+      <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;"><b>कार्यालय सहायक कृषि अभियंता, कृषि अभियांत्रिकी दंतेवाड़ा (छ.ग.)</b><br><u>${title}</u></div>
+      <p><b>क्रमांक:</b> ${rNo} &nbsp;&nbsp;&nbsp; <b>दिनांक:</b> ${dt}</p>
+      <p><b>कृषक का नाम:</b> ${nm}<br><b>ग्राम:</b> ${vl}</p>
+      <table><tr><td><b>विवरण</b></td><td style="text-align:right;"><b>राशि</b></td></tr><tr><td>कृषि यंत्र कार्य अग्रिम लेनदेन</td><td style="text-align:right;"><b>${am}</b></td></tr></table>
+      <p><i>${wd}</i></p>
+      <div style="text-align:right;margin-top:40px;"><b>हस्ताक्षर / सील<br>यांत्रिक सहायक, दंतेवाड़ा</b></div>
+      <script>window.onload=function(){window.print();setTimeout(()=>window.close(),600);}<\/script>
+    </body></html>`);
+    w.document.close();
+  }
+
+  // DOWNLOAD PDF (FORM OR RECEIPT)
+  function downloadActivePDF() {
+    const targetId = CURRENT_MODE === 'IN' ? 'gov-form-in-print-area' : 'gov-form-out-print-area';
+    const el = document.getElementById(targetId);
+    const fname = (document.getElementById('qName').value.trim() || 'Prapatra') + '_' + CURRENT_MODE + '.pdf';
+    html2pdf().set({ margin: 10, filename: fname, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(el).save();
+  }
+
+  function downloadReceiptPDF() {
+    const el = document.getElementById('miniReceiptBox');
+    const fname = 'Receipt_' + (document.getElementById('qName').value.trim() || 'Kisan') + '.pdf';
+    html2pdf().set({ margin: 10, filename: fname, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' } }).from(el).save();
+  }
+
+  // DIRECT WHATSAPP RECEIPT SHARE
+  function shareOnWhatsApp() {
+    const nm = document.getElementById('qName').value.trim();
+    const vl = document.getElementById('qVillage').value.trim();
+    const am = document.getElementById('qAmount').value || '0';
+    const rNo = document.getElementById('mrRecNo').innerText;
+    const dt = document.getElementById('mrDate').innerText;
+    if (!nm) return alert('कृपया पहले कृषक का विवरण भरें!');
+
+    const heading = CURRENT_MODE === 'IN' ? '📄 *आवक पावती रसीद (अग्रिम जमा)*' : '💸 *जावक राशि वापसी पावती*';
+    const msg = `*कार्यालय सहायक कृषि अभियंता, कृषि अभियांत्रिकी दंतेवाड़ा (छ.ग.)*\n----------------------------------\n${heading}\n🔢 क्रमांक: ${rNo}\n📅 दिनांक: ${dt}\n👤 कृषक: *${nm}*\n🏡 ग्राम: ${vl}\n💰 राशि: *₹ ${Number(am).toLocaleString('en-IN')}/-*\n----------------------------------\n_यांत्रिक सहायक 2.0 डिजिटल पावती_`;
+
+    let phone = document.getElementById('qMobile').value.trim().replace(/\D/g, '');
+    if (phone.length < 10) {
+      phone = prompt('कृषक का 10-अंकीय WhatsApp नंबर दर्ज करें:');
+    }
+    if (phone) {
+      window.open('https://wa.me/91' + phone.slice(-10) + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+  }
+</script>
+</body>
+</html>
