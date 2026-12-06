@@ -78,6 +78,9 @@
     }
     @media (max-width: 1024px) {
       .studio-grid { grid-template-columns: 1fr; }
+      .mobile-view-bar { display: flex !important; }
+      .route-panel { position: static !important; max-height: 75vh !important; }
+      .gov-form { padding: 12px 10px !important; font-size: 9.2pt !important; overflow-x: auto; }
     }
 
     /* LEFT ROUTE PANEL */
@@ -279,6 +282,12 @@
     <span>ऑपरेटर ID:</span>
     <input type="text" id="topAssignUser" placeholder="उदा. utpal" style="width:95px;" />
   </div>
+</div>
+
+<!-- MOBILE VIEW TOGGLE BAR (केवल मोबाइल पर दिखेगा) -->
+<div class="mobile-view-bar no-print" style="display:none; max-width:1380px; margin:0 auto 10px auto; background:#1e293b; padding:5px; border-radius:10px; gap:6px;">
+  <button type="button" id="mobBtnRoute" onclick="setKaryeMobilePane('ROUTE')" style="flex:1; padding:9px; border:none; border-radius:7px; font-weight:bold; font-size:13px; background:#10b981; color:#fff; cursor:pointer; font-family:inherit;">🚜 1. कृषक रूट चुनें</button>
+  <button type="button" id="mobBtnOrder" onclick="setKaryeMobilePane('ORDER')" style="flex:1; padding:9px; border:none; border-radius:7px; font-weight:bold; font-size:13px; background:transparent; color:#cbd5e1; cursor:pointer; font-family:inherit;">📋 2. कार्य आदेश देखें (A4)</button>
 </div>
 
 <div id="statusToast" class="no-print"></div>
@@ -492,6 +501,25 @@
   let ROUTE_FARMERS = [];
   let SELECTED_INDICES = new Set();
 
+  function setKaryeMobilePane(pane) {
+    if (window.innerWidth > 1024) return;
+    const routeP = document.querySelector('.route-panel');
+    const orderP = document.getElementById('karyadesh_form_container');
+    const bR = document.getElementById('mobBtnRoute');
+    const bO = document.getElementById('mobBtnOrder');
+    if (pane === 'ORDER') {
+      routeP.style.display = 'none';
+      orderP.style.display = 'block';
+      bO.style.background = '#0284c7'; bO.style.color = '#fff';
+      bR.style.background = 'transparent'; bR.style.color = '#cbd5e1';
+    } else {
+      routeP.style.display = 'flex';
+      orderP.style.display = 'none';
+      bR.style.background = '#10b981'; bR.style.color = '#fff';
+      bO.style.background = 'transparent'; bO.style.color = '#cbd5e1';
+    }
+  }
+
   function setFieldText(id, val) {
     var el = document.getElementById(id);
     if (el) el.innerText = (val !== undefined && val !== null) ? val : "";
@@ -576,6 +604,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', function() {
+    if (window.innerWidth <= 1024) setKaryeMobilePane('ROUTE');
     fillTodayDate();
 
     var u = SESSION.user;
@@ -765,6 +794,7 @@
         setFieldText('ord_dispatch_no', json.order_id);
         setFieldText('ord2_pro_no', json.order_id);
         showToast("✅ कार्य आदेश (" + json.order_id + ") शीट में सेव हो गया और ऑपरेटर को भेज दिया गया!", false);
+        if (window.innerWidth <= 1024) setKaryeMobilePane('ORDER');
       } else {
         showToast("❌ " + (json.error || "सेव विफल"), true);
       }
@@ -903,4 +933,4 @@
 </script>
 </body>
 </html>
-```[cite: 16]
+```[cite: 15]
