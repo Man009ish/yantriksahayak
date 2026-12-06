@@ -1,15 +1,20 @@
 {
-  "name": "यांत्रिक सहायक - एकीकृत कंट्रोल पैनल",
+  "name": "यांत्रिक सहायक 2.0 - दंतेवाड़ा",
   "short_name": "यांत्रिक सहायक",
-  "id": "/yantrik-sahayak/",
-  "start_url": "/yantrik-sahayak/index.html",
-  "scope": "/yantrik-sahayak/",
+  "description": "कार्यालय सहायक कृषि अभियंता, दंतेवाड़ा - एकीकृत नियंत्रण प्रणाली",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#064e3b",
-  "theme_color": "#064e3b",
+  "theme_color": "#065f46",
+  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/2821/2821805.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2821/2821805.png",
       "sizes": "512x512",
       "type": "image/png"
     }
