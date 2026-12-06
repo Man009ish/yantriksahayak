@@ -11,23 +11,17 @@
   <style>
     body { font-family: 'Noto Sans Devanagari', sans-serif; background-color: #f1f5f9; }
     .tab-active { background-color: #047857; color: #ffffff; border-left: 4px solid #fbbf24; }
-    @media print {
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
-    }
   </style>
 </head>
-<body class="text-slate-800 select-none">
+<body class="text-slate-800">
 
 <script>
-  // 🔗 आपका लाइव Google Apps Script Web App URL
   const API_URL = "https://script.google.com/macros/s/AKfycbz6WavM44HK3wsK5aXEP5V-lrYtTlRGsZwhXscQb8ZxPstdXZqqNqX8k8wyp1OrlColYQ/exec";
 
-  // 📱 स्थायी मोबाइल Device Fingerprint जनरेटर
   function getDeviceId() {
     let devId = localStorage.getItem('ys_device_id');
     if (!devId) {
-      const navInfo = navigator.userAgent + screen.width + 'x' + screen.height + Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const navInfo = navigator.userAgent + screen.width + 'x' + screen.height;
       let hash = 0;
       for (let i = 0; i < navInfo.length; i++) {
         hash = ((hash << 5) - hash) + navInfo.charCodeAt(i);
@@ -40,7 +34,7 @@
   }
 </script>
 
-<!-- ================= 1. SINGLE LOGIN SCREEN ================= -->
+<!-- 1. SINGLE LOGIN SCREEN -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-4">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-emerald-700/30">
     <div class="bg-emerald-900 text-white p-6 text-center border-b-4 border-amber-400">
@@ -52,32 +46,32 @@
     <form id="loginForm" class="p-6 space-y-4">
       <div>
         <label class="block text-xs font-bold text-slate-600 uppercase mb-1">यूजरनेम / मोबाइल नंबर</label>
-        <input type="text" id="loginUser" required placeholder="उदा. manish या utpal" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none text-base font-medium" />
+        <input type="text" id="loginUser" required placeholder="उदा. manish या utpal" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-base font-medium" />
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">पासवर्ड / 4-अंक MPIN</label>
-        <input type="password" id="loginPass" required placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none text-base font-bold tracking-widest" />
+        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">पासवर्ड / MPIN</label>
+        <input type="password" id="loginPass" required placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-base font-bold tracking-widest" />
       </div>
 
       <div id="loginMsg" class="hidden p-3 rounded-xl text-sm font-medium"></div>
 
-      <button type="submit" id="loginBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-base">
+      <button type="submit" id="loginBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-base cursor-pointer">
         <span>सुरक्षित लॉगिन करें</span> 🔐
       </button>
 
       <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
         <span>Device ID: <strong id="displayDeviceId" class="text-slate-700 font-mono"></strong></span>
-        <span class="text-emerald-700 font-semibold">🛡️ 256-Bit Token Guard</span>
+        <span class="text-emerald-700 font-semibold">🛡️ Token Guard</span>
       </div>
     </form>
   </div>
 </div>
 
-<!-- ================= 2. MAIN SECURED APPLICATION SHELL ================= -->
+<!-- 2. MAIN APPLICATION SHELL -->
 <div id="appShell" class="hidden min-h-screen flex flex-col md:flex-row">
 
   <!-- Mobile Top Header -->
-  <header class="no-print bg-emerald-900 text-white px-4 py-3 flex items-center justify-between md:hidden sticky top-0 z-30 shadow-md">
+  <header class="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between md:hidden sticky top-0 z-30 shadow-md">
     <div class="flex items-center gap-2">
       <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-emerald-800 text-amber-300 font-bold">☰</button>
       <div>
@@ -85,11 +79,11 @@
         <p id="mobUserBadge" class="text-[11px] text-emerald-200"></p>
       </div>
     </div>
-    <button onclick="logout()" class="bg-red-600/90 text-white text-xs px-3 py-1.5 rounded-lg font-bold">लॉगआउट</button>
+    <button onclick="logout()" class="bg-red-600 text-white text-xs px-3 py-1.5 rounded-lg font-bold">लॉगआउट</button>
   </header>
 
   <!-- Sidebar Navigation -->
-  <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-emerald-950 text-emerald-100 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 flex flex-col justify-between shadow-2xl">
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-emerald-950 text-emerald-100 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 flex flex-col justify-between shadow-2xl">
     <div>
       <div class="p-5 border-b border-emerald-800/80 hidden md:block">
         <div class="flex items-center gap-2.5">
@@ -105,62 +99,47 @@
         </div>
       </div>
 
-      <!-- Dynamic Role-Based Menu -->
       <nav id="navMenu" class="p-3 space-y-1 overflow-y-auto max-h-[75vh]"></nav>
     </div>
 
     <div class="p-4 border-t border-emerald-900">
-      <div id="netStatus" class="text-xs text-center py-1.5 rounded-lg bg-emerald-900 text-emerald-300 mb-2 font-medium">🟢 ऑनलाइन सर्वर जुड़ा है</div>
-      <button onclick="logout()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-bold transition">सुरक्षित लॉगआउट 🚪</button>
+      <button onclick="logout()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">सुरक्षित लॉगआउट 🚪</button>
     </div>
   </aside>
 
   <!-- Main Workspace -->
-  <main class="flex-1 p-4 md:p-6 overflow-y-auto max-w-full">
-    <div id="loader" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center">
-      <div class="bg-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 font-bold text-emerald-900">
-        <div class="w-6 h-6 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
-        <span>डेटा सिंक हो रहा है...</span>
-      </div>
-    </div>
-
-    <!-- Dynamic Tab Content Area -->
-    <div id="contentArea" class="max-w-6xl mx-auto"></div>
+  <main class="flex-1 p-2 md:p-4 overflow-y-auto max-w-full">
+    <div id="contentArea" class="w-full"></div>
   </main>
 </div>
 
 <script>
   let SESSION = null;
-  let CURRENT_TAB = '';
 
   const ALL_TABS = [
-    { id: 'dashboard', label: 'डैशबोर्ड (Dashboard)', icon: '📊', roles: ['SUPER_ADMIN', 'OPERATOR'] },
-    { id: 'karye_adesh', label: 'कार्य आदेश (Work Order)', icon: '📋', roles: ['SUPER_ADMIN', 'OPERATOR'] },
-    { id: 'vahan', label: 'कार्य / वाहन लॉग (Karye)', icon: '🚜', roles: ['SUPER_ADMIN', 'OPERATOR'] },
-    { id: 'ledger', label: 'कृषक लेजर (पैसा जमा)', icon: '📒', roles: ['SUPER_ADMIN', 'OPERATOR'] },
-    { id: 'paymentin', label: 'पैसा जमा (Payment In)', icon: '📥', roles: ['SUPER_ADMIN', 'OPERATOR'] },
-    { id: 'paymentout', label: 'पैसा वापस (Payment Out)', icon: '💸', roles: ['SUPER_ADMIN'] },
-    { id: 'masik', label: 'मासिक पत्रक (Masik)', icon: '📅', roles: ['SUPER_ADMIN'] },
-    { id: 'report5in1', label: '5-in-1 खतौनी रिपोर्ट', icon: '📑', roles: ['SUPER_ADMIN'] },
-    { id: 'summary', label: 'समरी रिपोर्ट (Summary)', icon: '📈', roles: ['SUPER_ADMIN'] },
-    { id: 'admin_users', label: 'यूजर व डिवाइस कंट्रोल', icon: '🛡️', roles: ['SUPER_ADMIN'] }
+    { id: 'karye_adesh', label: 'कार्य आदेश (Work Order)', icon: '📋', file: 'karye.html' },
+    { id: 'dashboard', label: 'डैशबोर्ड (Dashboard)', icon: '📊', file: 'dashboard.html' },
+    { id: 'vahan', label: 'कार्य / वाहन लॉग (Vahan)', icon: '🚜', file: 'vahan.html' },
+    { id: 'ledger', label: 'कृषक लेजर (Ledger)', icon: '📒', file: 'ledger.html' },
+    { id: 'paymentin', label: 'पैसा जमा (Payment In)', icon: '📥', file: 'paymentin.html' },
+    { id: 'paymentout', label: 'पैसा वापस (Payment Out)', icon: '💸', file: 'paymentout.html' },
+    { id: 'masik', label: 'मासिक पत्रक (Masik)', icon: '📅', file: 'masik.html' },
+    { id: 'report5in1', label: '5-in-1 खतौनी रिपोर्ट', icon: '📑', file: 'report5in1.html' },
+    { id: 'summary', label: 'समरी रिपोर्ट (Summary)', icon: '📈', file: 'summary.html' },
+    { id: 'driver', label: 'ड्राइवर रूट (Driver)', icon: '🗺️', file: 'driver.html' },
+    { id: 'admin_users', label: 'यूजर व डिवाइस कंट्रोल', icon: '🛡️', file: null }
   ];
 
   document.getElementById('displayDeviceId').innerText = getDeviceId();
 
-  // Check existing session
   window.addEventListener('DOMContentLoaded', () => {
     const saved = localStorage.getItem('ys_session');
     if (saved) {
       SESSION = JSON.parse(saved);
       initApp();
     }
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
   });
 
-  // Login Handler
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('loginBtn');
@@ -191,7 +170,7 @@
       }
     } catch (err) {
       msg.className = 'p-3 rounded-xl text-sm font-bold bg-red-50 text-red-700';
-      msg.innerText = '❌ सर्वर से संपर्क नहीं हो पाया। इंटरनेट जांचें।';
+      msg.innerText = '❌ सर्वर से संपर्क नहीं हो पाया।';
       msg.classList.remove('hidden');
     } finally {
       btn.disabled = false;
@@ -210,40 +189,6 @@
     document.getElementById('sidebar').classList.toggle('-translate-x-full');
   }
 
-  function showLoader(show) {
-    document.getElementById('loader').classList.toggle('hidden', !show);
-  }
-
-  async function apiGet(params) {
-    showLoader(true);
-    try {
-      const url = new URL(API_URL);
-      url.searchParams.set('token', SESSION.token);
-      Object.keys(params).forEach(k => url.searchParams.set(k, params[k]));
-      const res = await fetch(url.toString());
-      const json = await res.json();
-      if (json && json.error && (json.error.includes('SESSION_EXPIRED') || json.error.includes('UNAUTHORIZED'))) {
-        alert('सत्र समाप्त हो गया है। कृपया पुनः लॉगिन करें।');
-        logout();
-        return null;
-      }
-      return json;
-    } finally {
-      showLoader(false);
-    }
-  }
-
-  async function apiPost(payload) {
-    showLoader(true);
-    try {
-      payload.token = SESSION.token;
-      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-      return await res.json();
-    } finally {
-      showLoader(false);
-    }
-  }
-
   function initApp() {
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('appShell').classList.remove('hidden');
@@ -253,15 +198,14 @@
     document.getElementById('deskUserMeta').innerText = `${u.role} | ब्लॉक: ${u.assigned_block}`;
     document.getElementById('mobUserBadge').innerText = `${u.name} (${u.assigned_block})`;
 
-    // Filter tabs strictly according to Users sheet permissions
     const permittedTabs = ALL_TABS.filter(t => {
       if (u.role === 'SUPER_ADMIN') return true;
-      return u.allowed_tabs.includes('ALL') || u.allowed_tabs.includes(t.id);
+      return (u.allowed_tabs || []).includes('ALL') || (u.allowed_tabs || []).includes(t.id);
     });
 
     const nav = document.getElementById('navMenu');
     nav.innerHTML = permittedTabs.map(t => `
-      <button onclick="openTab('${t.id}')" id="nav_${t.id}" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-3 hover:bg-emerald-900 transition">
+      <button onclick="openTab('${t.id}')" id="nav_${t.id}" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-3 hover:bg-emerald-900 transition cursor-pointer">
         <span>${t.icon}</span><span>${t.label}</span>
       </button>
     `).join('');
@@ -272,353 +216,70 @@
   }
 
   function openTab(tabId) {
-    CURRENT_TAB = tabId;
     document.querySelectorAll('#navMenu button').forEach(b => b.classList.remove('tab-active'));
     const activeBtn = document.getElementById('nav_' + tabId);
     if (activeBtn) activeBtn.classList.add('tab-active');
     if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
 
-    if (tabId === 'dashboard') renderDashboard();
-    else if (tabId === 'karye_adesh') renderWorkOrders();
-    else if (tabId === 'vahan') renderVahanEntry();
-    else if (tabId === 'ledger') renderLedger();
-    else if (tabId === 'paymentin') renderPaymentIn();
-    else if (tabId === 'paymentout') renderPaymentOut();
-    else if (tabId === 'masik') renderReportRunner('masik', 'मासिक प्रगति पत्रक (Masik)');
-    else if (tabId === 'report5in1') renderReportRunner('report5in1', '5-in-1 खतौनी व प्रपत्र-3 जनरेटर');
-    else if (tabId === 'summary') renderReportRunner('summary', 'कृषक एवं वाहन समरी रिपोर्ट');
-    else if (tabId === 'admin_users') renderAdminUsers();
-  }
+    if (tabId === 'admin_users') {
+      renderAdminUsers();
+      return;
+    }
 
-  // ---------------- TAB 1: DASHBOARD ----------------
-  async function renderDashboard() {
-    const data = await apiGet({ action: 'getDashboardData' });
-    if (!data) return;
-    const isAdmin = SESSION.user.role === 'SUPER_ADMIN';
-
+    const tabObj = ALL_TABS.find(t => t.id === tabId) || ALL_TABS[0];
+    // सीधे आपकी असली HTML फाइल को IFRAME में लोड करें (Cache-buster ?v=2 के साथ)
     document.getElementById('contentArea').innerHTML = `
-      <h2 class="text-xl font-bold text-slate-800 mb-4">📊 डैशबोर्ड सारांश (${SESSION.user.assigned_block})</h2>
-      ${isAdmin ? `
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white p-5 rounded-2xl shadow-xs border-l-4 border-emerald-600">
-          <div class="text-xs font-bold text-slate-500">कुल आवक राशि (Payment In)</div>
-          <div class="text-2xl font-bold text-emerald-700 mt-1">₹ ${data.totalIn.toLocaleString('en-IN')}</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl shadow-xs border-l-4 border-red-500">
-          <div class="text-xs font-bold text-slate-500">कुल बकाया वसूली (${data.totalDueFarmers} कृषक)</div>
-          <div class="text-2xl font-bold text-red-600 mt-1">₹ ${data.totalDueAmount.toLocaleString('en-IN')}</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl shadow-xs border-l-4 border-amber-500">
-          <div class="text-xs font-bold text-slate-500">अग्रिम शेष / वापसी योग्य</div>
-          <div class="text-2xl font-bold text-amber-600 mt-1">₹ ${data.totalPayable.toLocaleString('en-IN')}</div>
-        </div>
-      </div>` : ''}
-
-      <div class="bg-white p-5 rounded-2xl shadow-xs">
-        <h3 class="font-bold text-base text-slate-700 mb-3">🚜 वाहन वार कार्य प्रगति</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-          ${(data.vehicles || []).map(v => `
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
-              <span class="font-bold text-emerald-900">वाहन: ${v.vahanNo}</span>
-              <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">${v.formattedHours}</span>
-            </div>
-          `).join('') || '<p class="text-sm text-slate-400">कोई वाहन डेटा उपलब्ध नहीं</p>'}
-        </div>
-      </div>
+      <iframe src="./${tabObj.file}?v=${Date.now()}" class="w-full h-[90vh] rounded-2xl bg-white shadow-sm border border-slate-200"></iframe>
     `;
   }
 
-  // ---------------- TAB 2: WORK ORDER (कार्य आदेश) ----------------
-  async function renderWorkOrders() {
-    const orders = await apiGet({ action: 'getWorkOrders' });
-    if (!orders) return;
-    const isAdmin = SESSION.user.role === 'SUPER_ADMIN';
+  async function renderAdminUsers() {
+    const area = document.getElementById('contentArea');
+    area.innerHTML = '<div class="p-6 bg-white rounded-2xl">यूजर सूची लोड हो रही है...</div>';
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', 'getUsersList');
+      url.searchParams.set('token', SESSION.token);
+      const res = await fetch(url.toString());
+      const users = await res.json();
+      if (!Array.isArray(users)) { area.innerHTML = '<div class="p-4 text-red-600">डेटा नहीं मिला</div>'; return; }
 
-    document.getElementById('contentArea').innerHTML = `
-      <h2 class="text-xl font-bold text-slate-800 mb-4">📋 कार्य आदेश (Work Orders)</h2>
-      ${isAdmin ? `
-      <div class="bg-white p-5 rounded-2xl shadow-xs mb-6 border border-emerald-100">
-        <h3 class="font-bold text-emerald-900 mb-3">➕ नया कार्य आदेश जारी करें</h3>
-        <form onsubmit="submitWorkOrder(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input id="woFarmer" required placeholder="कृषक का नाम" class="p-2.5 border rounded-xl text-sm" />
-          <input id="woVillage" required placeholder="ग्राम / नर्सरी" class="p-2.5 border rounded-xl text-sm" />
-          <select id="woBlock" class="p-2.5 border rounded-xl text-sm">
-            <option value="दंतेवाड़ा">दंतेवाड़ा (पूरनतराई)</option>
-            <option value="गीदम">गीदम</option>
-            <option value="कटेकल्याण">कटेकल्याण (गाटम)</option>
-            <option value="कुआकोंडा">कुआकोंडा (किरंदुल)</option>
-          </select>
-          <input id="woVehicle" required placeholder="वाहन नं. (उदा. 4680)" class="p-2.5 border rounded-xl text-sm" />
-          <select id="woImplement" class="p-2.5 border rounded-xl text-sm">
-            <option value="कल्टीवेटर">कल्टीवेटर</option>
-            <option value="रोटावेटर">रोटावेटर</option>
-            <option value="एम0बी0प्लाऊ">एम0बी0प्लाऊ</option>
-            <option value="डोजिंग">डोजिंग</option>
-            <option value="थ्रेशर">थ्रेशर</option>
-          </select>
-          <input id="woUser" required placeholder="ऑपरेटर Username (उदा. utpal)" class="p-2.5 border rounded-xl text-sm" />
-          <button type="submit" class="sm:col-span-3 bg-emerald-700 text-white font-bold py-2.5 rounded-xl hover:bg-emerald-800">कार्य आदेश जारी करें और भेजें ✅</button>
-        </form>
-      </div>` : ''}
-
-      <div class="space-y-3">
-        ${orders.map(o => `
-          <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${o.order_id}</span>
-                <span class="text-xs font-bold text-slate-500">${o.date} | ब्लॉक: ${o.block}</span>
+      area.innerHTML = `
+        <div class="max-w-5xl mx-auto">
+          <h2 class="text-xl font-bold text-slate-800 mb-4">🛡️ यूजर, टैब एवं मोबाइल डिवाइस अप्रूवल कंट्रोल</h2>
+          <div class="space-y-3">
+            ${users.map(u => `
+              <div class="bg-white p-4 rounded-2xl shadow-xs border flex flex-col md:flex-row justify-between gap-4">
+                <div>
+                  <div class="font-bold text-base">${u[3]} (<span class="text-emerald-700">${u[0]}</span>) — <span class="text-xs bg-slate-100 px-2 py-0.5 rounded">${u[2]}</span></div>
+                  <div class="text-xs text-slate-600 mt-1">ब्लॉक: <strong>${u[4]}</strong> | वाहन: <strong>${u[5]}</strong></div>
+                  <div class="text-xs text-slate-500 mt-0.5">असाइन टैब्स: <code>${u[6]}</code></div>
+                  <div class="text-xs mt-1">
+                    लॉक्ड डिवाइस: <strong class="font-mono text-emerald-700">${u[8] || 'कोई नहीं'}</strong>
+                    ${u[9] ? ` | <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">नया अनुरोध: ${u[9]}</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${u[9] ? `<button onclick="manageDevice('${u[0]}', 'ALLOW')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">✅ नया मोबाइल Allow करें</button>` : ''}
+                  ${u[8] ? `<button onclick="manageDevice('${u[0]}', 'RESET')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">🔓 डिवाइस लॉक रीसेट करें</button>` : ''}
+                </div>
               </div>
-              <div class="font-bold text-base text-slate-800 mt-1">${o.farmer_name} — ग्राम: ${o.village}</div>
-              <div class="text-xs text-slate-600">वाहन: <strong>${o.vehicle_no}</strong> | यंत्र: <strong>${o.implement}</strong> | ऑपरेटर: ${o.assigned_user}</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-3 py-1 rounded-full ${o.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${o.status}</span>
-              ${o.status !== 'COMPLETED' ? `<button onclick="completeWorkOrder('${o.order_id}')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">पूर्ण करें ✓</button>` : ''}
-            </div>
-          </div>
-        `).join('') || '<div class="bg-white p-6 rounded-2xl text-center text-slate-400">कोई कार्य आदेश लंबित नहीं है।</div>'}
-      </div>
-    `;
-  }
-
-  async function submitWorkOrder(e) {
-    e.preventDefault();
-    const res = await apiPost({
-      action: 'createWorkOrder',
-      farmerName: document.getElementById('woFarmer').value,
-      village: document.getElementById('woVillage').value,
-      block: document.getElementById('woBlock').value,
-      vehicleNo: document.getElementById('woVehicle').value,
-      implement: document.getElementById('woImplement').value,
-      assignedUser: document.getElementById('woUser').value
-    });
-    if (res.status === 'success') { alert('कार्य आदेश जारी: ' + res.order_id); renderWorkOrders(); }
-    else alert(res.error || 'त्रुटि');
-  }
-
-  async function completeWorkOrder(orderId) {
-    const res = await apiPost({ action: 'updateWorkOrderStatus', order_id: orderId, status: 'COMPLETED' });
-    if (res.status === 'success') renderWorkOrders();
-  }
-
-  // ---------------- TAB 3: VAHAN / KARYE LOG ENTRY ----------------
-  function renderVahanEntry() {
-    const defaultVehicle = SESSION.user.assigned_vehicles[0] || '';
-    document.getElementById('contentArea').innerHTML = `
-      <h2 class="text-xl font-bold text-slate-800 mb-4">🚜 दैनिक कार्य एवं वाहन लॉग एंट्री</h2>
-      <form onsubmit="submitVahanLog(event)" class="bg-white p-5 rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="text-xs font-bold text-slate-600">वाहन क्रमांक (Locked to Role)</label>
-          <input id="vNo" value="${defaultVehicle}" ${SESSION.user.role !== 'SUPER_ADMIN' && SESSION.user.assigned_vehicles.length === 1 ? 'readonly' : ''} required class="w-full p-2.5 border rounded-xl bg-slate-50 font-bold" />
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-600">दिनांक (DD-MM-YYYY)</label>
-          <input id="vDate" placeholder="उदा. 06-12-2026" class="w-full p-2.5 border rounded-xl" />
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-600">कृषक का नाम</label>
-          <input id="vFarmer" required class="w-full p-2.5 border rounded-xl" />
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-600">ग्राम / पारा</label>
-          <input id="vVillage" required class="w-full p-2.5 border rounded-xl" />
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-600">कार्य का प्रकार</label>
-          <select id="vType" class="w-full p-2.5 border rounded-xl">
-            <option value="कल्टीवेटर">कल्टीवेटर</option>
-            <option value="रोटावेटर">रोटावेटर</option>
-            <option value="एम0बी0प्लाऊ">एम0बी0प्लाऊ</option>
-            <option value="डोजिंग">डोजिंग</option>
-            <option value="थ्रेशर">थ्रेशर</option>
-            <option value="अकृषिकार्य">अकृषिकार्य</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-bold text-slate-600">कार्य घंटे (H:MM)</label>
-            <input id="vWorkHrs" value="1:00" required class="w-full p-2.5 border rounded-xl" />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-slate-600">परिवहन (H:MM)</label>
-            <input id="vTravelHrs" value="0:00" required class="w-full p-2.5 border rounded-xl" />
+            `).join('')}
           </div>
         </div>
-        <button type="submit" class="sm:col-span-2 bg-emerald-700 text-white font-bold py-3 rounded-xl hover:bg-emerald-800">शीट में सुरक्षित सेव करें 💾</button>
-      </form>
-    `;
-  }
-
-  async function submitVahanLog(e) {
-    e.preventDefault();
-    const res = await apiPost({
-      action: 'saveVahanLog',
-      vehicle_no: document.getElementById('vNo').value,
-      work_date: document.getElementById('vDate').value,
-      farmer_name: document.getElementById('vFarmer').value,
-      village: document.getElementById('vVillage').value,
-      work_type: document.getElementById('vType').value,
-      work_hours: document.getElementById('vWorkHrs').value,
-      travel_hours: document.getElementById('vTravelHrs').value
-    });
-    if (res.status === 'success') { alert('✅ कार्य लॉग सीधे वाहन शीट में सेव हो गया!'); e.target.reset(); }
-    else alert('❌ ' + (res.error || 'अनुमति अस्वीकृत'));
-  }
-
-  // ---------------- TAB 4: FARMER LEDGER ----------------
-  async function renderLedger() {
-    const farmers = await apiGet({ action: 'getAllFarmers' });
-    if (!farmers) return;
-    document.getElementById('contentArea').innerHTML = `
-      <h2 class="text-xl font-bold text-slate-800 mb-4">📒 कृषक खाता बही ('पैसा जमा' लाइव)</h2>
-      <input type="text" onkeyup="filterFarmers(this.value)" placeholder="कृषक या ग्राम का नाम खोजें..." class="w-full p-3 rounded-xl border mb-4 bg-white" />
-      <div id="farmerList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        ${farmers.slice(0, 100).map(f => `
-          <div class="farmer-card bg-white p-4 rounded-xl shadow-xs border flex justify-between items-center" data-search="${(f.name + ' ' + f.village).toLowerCase()}">
-            <div>
-              <div class="font-bold text-slate-800">${f.name}</div>
-              <div class="text-xs text-slate-500">ग्राम: ${f.village} | मो: ${f.mobile || '-'}</div>
-            </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-lg text-white" style="background:${f.dueColor}">${f.dueText}</span>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-
-  function filterFarmers(q) {
-    const term = q.toLowerCase();
-    document.querySelectorAll('.farmer-card').forEach(c => {
-      c.style.display = c.dataset.search.includes(term) ? 'flex' : 'none';
-    });
-  }
-
-  // ---------------- TAB 5: PAYMENT IN ----------------
-  function renderPaymentIn() {
-    document.getElementById('contentArea').innerHTML = `
-      <h2 class="text-xl font-bold text-slate-800 mb-4">📥 पैसा जमा रसीद (Payment In)</h2>
-      <form onsubmit="submitPaymentIn(event)" class="bg-white p-5 rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input id="piName" required placeholder="कृषक का नाम" class="p-3 border rounded-xl" />
-        <input id="piVillage" required placeholder="ग्राम / पारा" class="p-3 border rounded-xl" />
-        <input id="piMobile" placeholder="मोबाइल नंबर" class="p-3 border rounded-xl" />
-        <input id="piAmount" type="number" required placeholder="जमा राशि (₹)" class="p-3 border rounded-xl font-bold text-emerald-700" />
-        <button type="submit" class="sm:col-span-2 bg-emerald-700 text-white font-bold py-3 rounded-xl">पावती सेव करें और लेजर अपडेट करें ✅</button>
-      </form>
-    `;
-  }
-
-  async function submitPaymentIn(e) {
-    e.preventDefault();
-    const res = await apiPost({
-      action: 'savePaymentIn',
-      farmer_name: document.getElementById('piName').value,
-      village: document.getElementById('piVillage').value,
-      mobile: document.getElementById('piMobile').value,
-      amount: document.getElementById('piAmount').value
-    });
-    if (res.status === 'success') { alert('✅ राशि जमा दर्ज हो गई!'); e.target.reset(); }
-    else alert('❌ ' + (res.error || 'त्रुटि'));
-  }
-
-  // ---------------- TAB 6: PAYMENT OUT ----------------
-  function renderPaymentOut() {
-    document.getElementById('contentArea').innerHTML = `
-      <h2 class="text-xl font-bold text-slate-800 mb-4">💸 अतिरिक्त राशि वापसी (Admin Only)</h2>
-      <form onsubmit="submitPaymentOut(event)" class="bg-white p-5 rounded-2xl shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input id="poName" required placeholder="कृषक का नाम" class="p-3 border rounded-xl" />
-        <input id="poVillage" required placeholder="ग्राम" class="p-3 border rounded-xl" />
-        <input id="poAmount" type="number" required placeholder="वापसी राशि (₹)" class="p-3 border rounded-xl font-bold text-red-600" />
-        <input id="poReason" value="अतिरिक्त अग्रिम राशि वापसी" class="p-3 border rounded-xl" />
-        <button type="submit" class="sm:col-span-2 bg-red-600 text-white font-bold py-3 rounded-xl">रिफंड वाउचर जारी करें 💸</button>
-      </form>
-    `;
-  }
-
-  async function submitPaymentOut(e) {
-    e.preventDefault();
-    const res = await apiPost({
-      action: 'savePaymentOut',
-      farmer_name: document.getElementById('poName').value,
-      village: document.getElementById('poVillage').value,
-      refund_amt: document.getElementById('poAmount').value,
-      reason: document.getElementById('poReason').value
-    });
-    if (res.status === 'success') { alert('✅ रिफंड वाउचर सेव हो गया!'); e.target.reset(); }
-    else alert('❌ ' + (res.error || 'त्रुटि'));
-  }
-
-  // ---------------- TAB 7-9: REPORTS (MASIK, 5-IN-1, SUMMARY) ----------------
-  function renderReportRunner(type, title) {
-    document.getElementById('contentArea').innerHTML = `
-      <h2 class="text-xl font-bold text-slate-800 mb-4">📑 ${title}</h2>
-      <div class="bg-white p-5 rounded-2xl shadow-xs flex flex-col sm:flex-row gap-3 items-end mb-4">
-        <div class="w-full">
-          <label class="text-xs font-bold text-slate-600">प्रारंभ दिनांक</label>
-          <input type="date" id="repStart" class="w-full p-2.5 border rounded-xl" />
-        </div>
-        <div class="w-full">
-          <label class="text-xs font-bold text-slate-600">अंतिम दिनांक</label>
-          <input type="date" id="repEnd" class="w-full p-2.5 border rounded-xl" />
-        </div>
-        ${type === 'report5in1' ? `<input id="repMonthTitle" placeholder="माह (उदा. दिसम्बर 2026)" class="w-full p-2.5 border rounded-xl" />` : ''}
-        <button onclick="runReport('${type}')" class="w-full sm:w-auto bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl">रिपोर्ट बनाएं ⚡</button>
-      </div>
-      <div id="reportOutput" class="bg-white p-5 rounded-2xl shadow-xs overflow-x-auto text-sm">दिनांक चुनकर 'रिपोर्ट बनाएं' पर क्लिक करें।</div>
-    `;
-  }
-
-  async function runReport(type) {
-    const s = document.getElementById('repStart').value;
-    const e = document.getElementById('repEnd').value;
-    if (!s || !e) return alert('कृपया दोनों दिनांक चुनें');
-
-    if (type === 'report5in1') {
-      const m = document.getElementById('repMonthTitle').value || 'मासिक';
-      const res = await apiGet({ action: 'generate5in1Report', startDate: s, endDate: e, monthTitle: m });
-      document.getElementById('reportOutput').innerHTML = res.success
-        ? `<div class="text-emerald-700 font-bold text-base">✅ पांचों रिपोर्ट्स (KHATAUNI, praptra-3, yojna, masik prativadan, mp back side) अपडेट हो गईं! (कुल प्रविष्टियां: ${res.count})<br><a href="${res.excelDownloadUrl}" class="inline-block mt-3 bg-emerald-700 text-white px-4 py-2 rounded-xl">📥 Excel फाइल डाउनलोड करें</a></div>`
-        : `<div class="text-red-600 font-bold">❌ ${res.error}</div>`;
-    } else if (type === 'masik') {
-      const res = await apiGet({ action: 'generateMasikReport', startDate: s, endDate: e });
-      document.getElementById('reportOutput').innerHTML = `<pre class="text-xs">${JSON.stringify(res, null, 2)}</pre>`;
-    } else if (type === 'summary') {
-      const res = await apiGet({ action: 'generateSummaryReport', startDate: s, endDate: e });
-      document.getElementById('reportOutput').innerHTML = `<pre class="text-xs">${JSON.stringify(res, null, 2)}</pre>`;
+      `;
+    } catch (e) {
+      area.innerHTML = '<div class="p-4 text-red-600">नेटवर्क त्रुटि</div>';
     }
   }
 
-  // ---------------- TAB 10: ADMIN USER & DEVICE CONTROL ----------------
-  async function renderAdminUsers() {
-    const users = await apiGet({ action: 'getUsersList' });
-    if (!users) return;
-    document.getElementById('contentArea').innerHTML = `
-      <h2 class="text-xl font-bold text-slate-800 mb-4">🛡️ यूजर, टैब एवं मोबाइल डिवाइस अप्रूवल कंट्रोल</h2>
-      <div class="space-y-3">
-        ${users.map(u => `
-          <div class="bg-white p-4 rounded-2xl shadow-xs border flex flex-col md:flex-row justify-between gap-4">
-            <div>
-              <div class="font-bold text-base">${u[3]} (<span class="text-emerald-700">${u[0]}</span>) — <span class="text-xs bg-slate-100 px-2 py-0.5 rounded">${u[2]}</span></div>
-              <div class="text-xs text-slate-600 mt-1">ब्लॉक: <strong>${u[4]}</strong> | वाहन: <strong>${u[5]}</strong></div>
-              <div class="text-xs text-slate-500 mt-0.5">असाइन टैब्स: <code>${u[6]}</code></div>
-              <div class="text-xs mt-1">
-                लॉक्ड डिवाइस: <strong class="font-mono text-emerald-700">${u[8] || 'कोई नहीं'}</strong>
-                ${u[9] ? ` | <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">नया अनुरोध: ${u[9]}</span>` : ''}
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              ${u[9] ? `<button onclick="manageDevice('${u[0]}', 'ALLOW')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">✅ नया मोबाइल Allow करें</button>` : ''}
-              ${u[8] ? `<button onclick="manageDevice('${u[0]}', 'RESET')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-xl">🔓 डिवाइस लॉक रीसेट करें</button>` : ''}
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-
   async function manageDevice(targetUser, actionType) {
-    const res = await apiPost({ action: 'approveDevice', target_user: targetUser, approve_action: actionType });
-    if (res.status === 'success') { alert('अपडेट सफल!'); renderAdminUsers(); }
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'approveDevice', token: SESSION.token, target_user: targetUser, approve_action: actionType })
+    });
+    const json = await res.json();
+    if (json.status === 'success') { alert('✅ अपडेट सफल!'); renderAdminUsers(); }
   }
 </script>
 </body>
