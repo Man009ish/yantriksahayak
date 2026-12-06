@@ -95,10 +95,15 @@
     .route-search {
       width: 100%;
       padding: 8px 10px;
-      border: 1px solid #94a3b8;
+      border: 1.5px solid #94a3b8;
       border-radius: 6px;
       font-size: 13px;
       margin-bottom: 8px;
+      font-family: inherit;
+    }
+    .route-search:focus {
+      border-color: #047857;
+      outline: none;
     }
     .route-list {
       overflow-y: auto;
@@ -279,13 +284,13 @@
 <div id="statusToast" class="no-print"></div>
 
 <div class="studio-grid">
-  <!-- LEFT PANEL: DRIVER ROUTE CHECKBOX LIST -->
+  <!-- LEFT PANEL: 3-IN-1 DRIVER ROUTE CHECKBOX LIST -->
   <div class="route-panel no-print">
     <div style="font-weight:bold; font-size:14px; color:#065f46; margin-bottom:6px; display:flex; justify-content:space-between;">
       <span>🚜 कृषक रूट सूची ('पैसा जमा')</span>
       <span id="selectedCountBadge" style="font-size:12px; background:#d1fae5; padding:2px 8px; border-radius:10px;">0 चयनित</span>
     </div>
-    <input type="text" id="routeSearchInput" class="route-search" onkeyup="renderRouteList()" placeholder="कृषक या ग्राम का नाम खोजें..." />
+    <input type="text" id="routeSearchInput" class="route-search" onkeyup="renderRouteList()" placeholder="🔍 नाम, मोबाइल नं. या ग्राम से खोजें..." />
     <div id="routeListContainer" class="route-list">
       <div style="text-align:center; padding:20px; color:#64748b; font-size:13px;">डेटा लोड हो रहा है...</div>
     </div>
@@ -619,13 +624,20 @@
     }
   }
 
+  // 🔍 3-in-1 सर्च (कृषक का नाम + मोबाइल नंबर + ग्राम + कार्य प्रकार)
   function renderRouteList() {
     var q = (document.getElementById('routeSearchInput').value || '').trim().toLowerCase();
     var container = document.getElementById('routeListContainer');
     var html = '';
 
     ROUTE_FARMERS.forEach(function(f, idx) {
-      var searchStr = (f.name + ' ' + f.village + ' ' + f.workType).toLowerCase();
+      var searchStr = (
+        (f.name || '') + ' ' +
+        (f.mobile || '') + ' ' +
+        (f.village || '') + ' ' +
+        (f.workType || '')
+      ).toLowerCase();
+
       if (q && searchStr.indexOf(q) === -1) return;
 
       var isLocked = f.isDue || f.isFinished || f.balance.indexOf('लेना है') !== -1 || f.balance.indexOf('समाप्त') !== -1;
@@ -637,7 +649,7 @@
             <input type="checkbox" ${isChecked ? 'checked' : ''} ${isLocked ? 'disabled' : ''} onclick="event.stopPropagation(); toggleFarmerCheck(${idx}, ${isLocked})" />
             <div style="overflow:hidden;">
               <div style="font-weight:bold; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.name}</div>
-              <div style="font-size:11px; color:#475569;">ग्राम: ${f.village} | ${f.workType}</div>
+              <div style="font-size:11px; color:#475569;">ग्राम: ${f.village} | 📱 ${f.mobile || '-'} | ${f.workType}</div>
             </div>
           </div>
           <span class="badge-status ${isLocked ? 'badge-due' : 'badge-ok'}">${isLocked ? '🔒 ' : ''}${f.balance}</span>
@@ -891,3 +903,4 @@
 </script>
 </body>
 </html>
+```[cite: 16]
