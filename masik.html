@@ -449,7 +449,7 @@
       }
 
       let html = '';
-      (data.rows || []).forEach((r, index) => {
+      (data.rows || []).forEach((r, idx) => {
         const bg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
         html += `<tr style="background:${bg};">
           <td style="font-weight:800; background:#f1f5f9; color:#0f172a;">${r.vehicleNo}</td>
