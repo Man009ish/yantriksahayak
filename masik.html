@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>मासिक पत्रक एवं समरी रिपोर्ट स्टूडियो - यांत्रिक सहायक 2.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 12px;
+      color: #0f172a;
+    }
+
+    /* TOP STUDIO HEADER & SWITCHER */
+    .studio-top {
+      max-width: 1460px;
+      margin: 0 auto 12px auto;
+      background: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .tab-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .sw-btn {
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: #475569;
+    }
+    .sw-btn.active-masik {
+      background: #047857;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(4,120,87,0.3);
+    }
+    .sw-btn.active-summary {
+      background: #1d4ed8;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(29,78,216,0.3);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-green { background: #047857; }
+    .btn-blue { background: #1d4ed8; }
+    .btn-amber { background: #d97706; }
+    .btn-red { background: #dc2626; }
+    .btn-dark { background: #334155; }
+
+    /* FILTER & DATE BAR */
+    .control-bar {
+      max-width: 1460px;
+      margin: 0 auto 14px auto;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .date-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .date-inputs label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: bold;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .date-inputs input[type="date"] {
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 7px;
+      font-weight: bold;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    /* TABLE CARD */
+    .report-card {
+      max-width: 1460px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 12.5px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 6px;
+    }
+    th {
+      background: #1e293b;
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* MODALS */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.22);
+    }
+    .imp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin: 3px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; }
+      .report-card { border: none !important; box-shadow: none !important; }
+      .only-print { display: block !important; }
+      th { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #000 !important; }
+      td { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbz6WavM44HK3wsK5aXEP5V-lrYtTlRGsZwhXscQb8ZxPstdXZqqNqX8k8wyp1OrlColYQ/exec";
+  const SESSION = JSON.parse(localStorage.getItem('ys_session') || 'null');
+  if (!SESSION || !SESSION.token) {
+    window.top.location.href = './index.html';
+  }
+</script>
+
+<!-- TOP SWITCHER & DYNAMIC CONFIG BAR -->
+<div class="studio-top no-print">
+  <div class="tab-switcher">
+    <button type="button" id="swMasik" class="sw-btn active-masik" onclick="switchReportTab('MASIK')">📊 मासिक पत्रक (यंत्रवार विवरण)</button>
+    <button type="button" id="swSummary" class="sw-btn" onclick="switchReportTab('SUMMARY')">📋 कृषक कार्य समरी (Summary)</button>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <button type="button" id="btnAddImp" class="btn btn-green" onclick="openImplementModal()">➕ नया यंत्र जोड़ें</button>
+    <button type="button" id="btnOpeningHrs" class="btn btn-amber" onclick="openOpeningHoursModal()">⏱️ प्रारंभिक घंटे सेट करें</button>
+  </div>
+</div>
+
+<!-- DATE PICKER & EXPORT BAR -->
+<div class="control-bar no-print">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span id="barIcon" style="font-size:20px;">📊</span>
+    <div>
+      <div id="barTitle" style="font-weight:bold; font-size:14.5px; color:#0f172a;">मासिक पत्रक रिपोर्ट (यंत्रवार व संचयी कार्य घंटे)</div>
+      <div id="barSub" style="font-size:11.5px; color:#475569;">इसमें 'रीपर' सहित सभी यंत्रों के घंटे, राशि और ट्रैक्टर के प्रारंभिक + मासिक कुल घंटे जुड़कर दिखेंगे</div>
+    </div>
+  </div>
+
+  <div class="date-inputs">
+    <div>
+      <label>START DATE</label>
+      <input type="date" id="rep_start_date" />
+    </div>
+    <div>
+      <label>END DATE</label>
+      <input type="date" id="rep_end_date" />
+    </div>
+    <button type="button" class="btn btn-blue" style="margin-top:14px;" onclick="loadActiveReport()">⚙️ डेटा लोड करें</button>
+    <button type="button" class="btn btn-green" style="margin-top:14px;" onclick="exportActiveExcel()">📥 Excel डाउनलोड</button>
+    <button type="button" class="btn btn-red" style="margin-top:14px;" onclick="window.print()">🖨️ प्रिंट (A4)</button>
+  </div>
+</div>
+
+<!-- PRINT OFFICIAL HEADER -->
+<div class="only-print" style="display:none; text-align:center; margin-bottom:14px; border-bottom:2px solid #000; padding-bottom:8px;">
+  <h2 style="margin:0; font-size:15pt;">कार्यालय सहायक कृषि अभियंता, कृषि अभियांत्रिकी दंतेवाड़ा (छ.ग.)</h2>
+  <div id="printReportHeading" style="font-weight:bold; font-size:11.5pt; margin-top:4px;">मासिक यंत्रवार एवं संचयी कार्य पत्रक</div>
+  <div id="printDateRangeText" style="font-size:10pt; margin-top:2px;"></div>
+</div>
+
+<!-- ================= VIEW 1: MASIK PATRAK (DYNAMIC IMPLEMENTS + OPENING HOURS) ================= -->
+<div id="masikSection" class="report-card">
+  <div class="table-scroll">
+    <table id="masikTable">
+      <thead id="masikThead"></thead>
+      <tbody id="masik_tbody">
+        <tr><td colspan="15" style="padding:36px; color:#64748b; font-size:14px;">📅 कृपया Start Date और End Date चुनकर <b>'डेटा लोड करें'</b> पर क्लिक करें...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= VIEW 2: SUMMARY REPORT ================= -->
+<div id="summarySection" class="report-card" style="display:none;">
+  <div class="table-scroll">
+    <table id="summaryTable">
+      <thead>
+        <tr>
+          <th style="width:45px;">क्र०</th>
+          <th style="text-align:left;">ग्राम/पारा</th>
+          <th style="text-align:left;">कृषक/पिता का नाम</th>
+          <th>कार्य दिनांक</th>
+          <th>कार्य का प्रकार</th>
+          <th>कार्य घंटे</th>
+          <th>कार्य पर व्यय</th>
+          <th>परि० घंटे</th>
+          <th>परिवहन पर व्यय</th>
+          <th style="background:#2563eb;">योग राशि</th>
+          <th>वाहन क्र०</th>
+        </tr>
+      </thead>
+      <tbody id="summary_tbody">
+        <tr><td colspan="11" style="padding:36px; color:#64748b; font-size:14px;">📅 कृपया तिथियाँ चुनें और <b>'डेटा लोड करें'</b> पर क्लिक करें...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= MODAL 1: ADD NEW IMPLEMENT (डायनामिक यंत्र जोड़ें) ================= -->
+<div class="modal-bg" id="implementModal">
+  <div class="modal-card">
+    <h3 style="margin:0 0 6px 0; font-size:16px; color:#065f46;">➕ नया कृषि यंत्र जोड़ें (Dynamic Implement)</h3>
+    <p style="font-size:12px; color:#475569; margin:0 0 12px 0;">
+      भविष्य में कार्यालय को कोई भी नया यंत्र मिले, उसका नाम यहाँ जोड़ें। वह तुरंत मासिक पत्रक टेबल में नए कॉलम के रूप में जुड़ जाएगा।
+    </p>
+
+    <div style="margin-bottom:12px;">
+      <div style="font-size:11.5px; font-weight:bold; color:#334155; margin-bottom:4px;">वर्तमान सक्रिय यंत्र सूची:</div>
+      <div id="activeImplementsChips" style="background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <input type="text" id="newImplementName" placeholder="नया यंत्र नाम लिखें (जैसे: स्ट्रॉ रीपर)" style="flex:1; padding:9px 12px; border:1.5px solid #94a3b8; border-radius:8px; font-family:inherit; font-weight:bold;" />
+      <button type="button" id="btnSaveImp" class="btn btn-green" onclick="saveNewImplement()">✅ जोड़ें</button>
+    </div>
+
+    <div style="text-align:right;">
+      <button type="button" class="btn btn-dark" onclick="closeImplementModal()">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL 2: SET TRACTOR OPENING HOURS (प्रारंभिक कुल कार्य घंटे) ================= -->
+<div class="modal-bg" id="openingHoursModal">
+  <div class="modal-card">
+    <h3 style="margin:0 0 6px 0; font-size:16px; color:#b45309;">⏱️ ट्रैक्टर के प्रारंभिक (Opening) कुल कार्य घंटे</h3>
+    <p style="font-size:12px; color:#475569; margin:0 0 12px 0; line-height:1.5;">
+      यहाँ प्रत्येक ट्रैक्टर के अब तक के पुराने कुल कार्य घंटे (<code>HH:MM</code> फॉर्मेट में, जैसे <code>450:30</code>) एक बार दर्ज करें। इसके बाद हर महीने का नया कार्य इसमें अपने आप जुड़ता जाएगा।
+    </p>
+
+    <div id="openingHoursRows" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+      <div style="text-align:center; padding:15px; color:#64748b;">लोड हो रहा है...</div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn btn-dark" onclick="closeOpeningHoursModal()">रद्द करें</button>
+      <button type="button" id="btnSaveOpening" class="btn btn-amber" onclick="saveOpeningHours()">💾 प्रारंभिक घंटे सुरक्षित करें</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let ACTIVE_TAB = 'MASIK';
+  let DYNAMIC_IMPLEMENTS = ["एम0बी0प्लाऊ", "कल्टीवेटर", "रोटावेटर", "थ्रेशर", "सीडड्रील", "डोजिंग", "रीजमेकर", "बेलर", "डिस्क हैरो", "रीपर"];
+  let LAST_MASIK_DATA = null;
+  let LAST_SUMMARY_DATA = null;
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    const today = now.toISOString().split('T')[0];
+    document.getElementById('rep_start_date').value = firstDay;
+    document.getElementById('rep_end_date').value = today;
+
+    if (SESSION.user.role !== 'SUPER_ADMIN') {
+      document.getElementById('btnAddImp').style.display = 'none';
+      document.getElementById('btnOpeningHrs').style.display = 'none';
+    }
+
+    await loadDynamicConfig();
+    renderMasikHeader(DYNAMIC_IMPLEMENTS);
+  });
+
+  async function loadDynamicConfig() {
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', 'getMasikConfig');
+      url.searchParams.set('token', SESSION.token);
+      const res = await fetch(url.toString());
+      const cfg = await res.json();
+      if (cfg && Array.isArray(cfg.implements) && cfg.implements.length > 0) {
+        DYNAMIC_IMPLEMENTS = cfg.implements;
+      }
+    } catch (e) {}
+  }
+
+  function switchReportTab(tab) {
+    ACTIVE_TAB = tab;
+    const swM = document.getElementById('swMasik');
+    const swS = document.getElementById('swSummary');
+
+    if (tab === 'MASIK') {
+      swM.className = 'sw-btn active-masik';
+      swS.className = 'sw-btn';
+      document.getElementById('masikSection').style.display = 'block';
+      document.getElementById('summarySection').style.display = 'none';
+      document.getElementById('barIcon').innerText = '📊';
+      document.getElementById('barTitle').innerText = 'मासिक पत्रक रिपोर्ट (यंत्रवार व संचयी कार्य घंटे)';
+      document.getElementById('barSub').innerText = "इसमें 'रीपर' सहित सभी यंत्रों के घंटे, राशि और ट्रैक्टर के प्रारंभिक + मासिक कुल घंटे जुड़कर दिखेंगे";
+      document.getElementById('printReportHeading').innerText = 'मासिक यंत्रवार एवं संचयी कार्य पत्रक';
+    } else {
+      swM.className = 'sw-btn';
+      swS.className = 'sw-btn active-summary';
+      document.getElementById('masikSection').style.display = 'none';
+      document.getElementById('summarySection').style.display = 'block';
+      document.getElementById('barIcon').innerText = '📋';
+      document.getElementById('barTitle').innerText = 'कृषक कार्य संकलन समरी (Summary Report)';
+      document.getElementById('barSub').innerText = 'चुनी गई अवधि में कृषकवार कार्य घंटे, परिवहन घंटे और कुल बिल राशि का विवरण';
+      document.getElementById('printReportHeading').innerText = 'कृषकवार एवं यंत्रवार संकलित समरी पत्रक';
+    }
+  }
+
+  function renderMasikHeader(imps) {
+    const thead = document.getElementById('masikThead');
+    let ths = `<tr>
+      <th>वाहन क्र०</th>
+      ${imps.map(i => `<th>${i}</th>`).join('')}
+      <th style="background:#475569;">अनचार्जएबल</th>
+      <th style="background:#2563eb;">माह कुल योग</th>
+      <th style="background:#d97706;">प्रारंभिक + पिछला योग</th>
+      <th style="background:#db2777;">कुल संचयी कार्य घंटे<br><span style="font-size:10px; font-weight:normal;">(प्रारंभिक + मासिक)</span></th>
+    </tr>`;
+    thead.innerHTML = ths;
+  }
+
+  function loadActiveReport() {
+    const sDate = document.getElementById('rep_start_date').value;
+    const eDate = document.getElementById('rep_end_date').value;
+    if (!sDate || !eDate) return alert('⚠️ कृपया Start Date और End Date दोनों चुनें!');
+    document.getElementById('printDateRangeText').innerText = `अवधि: ${sDate} से ${eDate}`;
+
+    if (ACTIVE_TAB === 'MASIK') {
+      fetchMasikReport(sDate, eDate);
+    } else {
+      fetchSummaryReport(sDate, eDate);
+    }
+  }
+
+  // ==================== 1. FETCH MASIK REPORT ====================
+  async function fetchMasikReport(sDate, eDate) {
+    const tbody = document.getElementById('masik_tbody');
+    const colSpan = DYNAMIC_IMPLEMENTS.length + 5;
+    tbody.innerHTML = `<tr><td colspan="${colSpan}" style="padding:36px; font-weight:bold; color:#1d4ed8;">🔄 लाइव यंत्रवार एवं संचयी डेटा तैयार हो रहा है...</td></tr>`;
+
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', 'generateMasikReport');
+      url.searchParams.set('token', SESSION.token);
+      url.searchParams.set('startDate', sDate);
+      url.searchParams.set('endDate', eDate);
+
+      const res = await fetch(url.toString());
+      const data = await res.json();
+      if (data.error) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="color:#dc2626; font-weight:bold; padding:25px;">❌ ${data.error}</td></tr>`;
+        return;
+      }
+
+      LAST_MASIK_DATA = data;
+      const imps = data.implements || DYNAMIC_IMPLEMENTS;
+      renderMasikHeader(imps);
+
+      function makeCell(hours, amt, isGrand) {
+        if (!hours || hours === "0:00") return `<span style="color:#cbd5e1;">-</span>`;
+        const amtHtml = amt > 0
+          ? `<div style="font-size:10px; font-weight:bold; color:${isGrand ? '#fff' : '#1e40af'}; background:${isGrand ? 'rgba(0,0,0,0.22)' : '#eff6ff'}; padding:1px 5px; border-radius:4px; margin-top:3px; display:inline-block;">₹${Number(amt).toLocaleString('en-IN')}</div>`
+          : '';
+        return `<div style="font-weight:700;">${hours}</div>${amtHtml}`;
+      }
+
+      let html = '';
+      (data.rows || []).forEach((r, index) => {
+        const bg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        html += `<tr style="background:${bg};">
+          <td style="font-weight:800; background:#f1f5f9; color:#0f172a;">${r.vehicleNo}</td>
+          ${imps.map(imp => `<td>${makeCell(r.implements[imp], r.amounts[imp], false)}</td>`).join('')}
+          <td style="background:#f8fafc; color:#475569; font-weight:600;">${r.implements["अनचार्जएबल"] !== "0:00" ? r.implements["अनचार्जएबल"] : '-'}</td>
+          <td style="background:#eff6ff; color:#1d4ed8; font-weight:800;">
+            <div>${r.sumImp}</div>
+            ${r.totalBill > 0 ? `<div style="font-size:10px; background:#2563eb; color:#fff; padding:1px 5px; border-radius:4px; display:inline-block; margin-top:3px;">₹${Number(r.totalBill).toLocaleString('en-IN')}</div>` : ''}
+          </td>
+          <td style="background:#fffbeb; color:#b45309; font-weight:700;">${r.openingPlusPrevHours || '0:00'}</td>
+          <td style="background:#fdf2f8; color:#be185d; font-weight:800;">
+            <div>${r.cumulativeTotalHours || r.fyHours}</div>
+            ${r.fyAmount > 0 ? `<div style="font-size:10px; background:#db2777; color:#fff; padding:1px 5px; border-radius:4px; display:inline-block; margin-top:3px;">₹${Number(r.fyAmount).toLocaleString('en-IN')}</div>` : ''}
+          </td>
+        </tr>`;
+      });
+
+      // माह का कुल योग
+      html += `<tr style="background:#f0fdf4; font-weight:800; color:#15803d; border-top:2px solid #10b981;">
+        <td style="text-align:left;">📆 माह का कुल कार्य</td>
+        ${imps.map(imp => `<td>${makeCell(data.current.implements[imp], data.current.amounts[imp], false)}</td>`).join('')}
+        <td>${data.current.implements["अनचार्जएबल"]}</td>
+        <td style="background:#dcfce7;"><div>${data.current.sumImp}</div><div style="font-size:10.5px; background:#16a34a; color:#fff; padding:1px 6px; border-radius:4px; display:inline-block; margin-top:3px;">₹${Number(data.current.totalBill).toLocaleString('en-IN')}</div></td>
+        <td>-</td>
+        <td style="background:#fce7f3; color:#be185d;">${data.current.fyHours}</td>
+      </tr>`;
+
+      // पिछला / प्रारंभिक योग
+      html += `<tr style="background:#fffbeb; font-weight:800; color:#b45309;">
+        <td style="text-align:left;">⏳ पिछला / प्रारंभिक योग</td>
+        ${imps.map(imp => `<td>${makeCell(data.previous.implements[imp], data.previous.amounts[imp], false)}</td>`).join('')}
+        <td>${data.previous.implements["अनचार्जएबल"]}</td>
+        <td style="background:#fef3c7;"><div>${data.previous.sumImp}</div><div style="font-size:10.5px; background:#d97706; color:#fff; padding:1px 6px; border-radius:4px; display:inline-block; margin-top:3px;">₹${Number(data.previous.totalBill).toLocaleString('en-IN')}</div></td>
+        <td>${data.grandOpeningTotalHours || '0:00'}</td>
+        <td style="background:#fce7f3; color:#be185d;">${data.previous.fyHours}</td>
+      </tr>`;
+
+      // महायोग (Grand Total)
+      html += `<tr style="background:#dc2626; color:#fff; font-weight:900;">
+        <td style="text-align:left;">🏆 महायोग (कुल संचयी)</td>
+        ${imps.map(imp => `<td>${makeCell(data.mahayog.implements[imp], data.mahayog.amounts[imp], true)}</td>`).join('')}
+        <td style="background:#475569;">${data.mahayog.implements["अनचार्जएबल"]}</td>
+        <td style="background:#991b1b;"><div>${data.mahayog.sumImp}</div><div style="font-size:11px; background:#fff; color:#991b1b; padding:1px 6px; border-radius:4px; display:inline-block; margin-top:3px;">₹${Number(data.mahayog.totalBill).toLocaleString('en-IN')}</div></td>
+        <td style="background:#92400e;">${data.grandOpeningTotalHours || '0:00'}</td>
+        <td style="background:#9d174d;"><div>${data.grandCumulativeAllVehicles || data.mahayog.fyHours}</div><div style="font-size:11px; background:#fff; color:#9d174d; padding:1px 6px; border-radius:4px; display:inline-block; margin-top:3px;">₹${Number(data.mahayog.fyAmount).toLocaleString('en-IN')}</div></td>
+      </tr>`;
+
+      tbody.innerHTML = html;
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" style="color:#dc2626; padding:25px;">❌ नेटवर्क त्रुटि</td></tr>`;
+    }
+  }
+
+  // ==================== 2. FETCH SUMMARY REPORT ====================
+  async function fetchSummaryReport(sDate, eDate) {
+    const tbody = document.getElementById('summary_tbody');
+    tbody.innerHTML = `<tr><td colspan="11" style="padding:36px; font-weight:bold; color:#1d4ed8;">🔄 समरी डेटा तैयार हो रहा है...</td></tr>`;
+
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', 'generateSummaryReport');
+      url.searchParams.set('token', SESSION.token);
+      url.searchParams.set('startDate', sDate);
+      url.searchParams.set('endDate', eDate);
+
+      const res = await fetch(url.toString());
+      const data = await res.json();
+      if (data.error) {
+        tbody.innerHTML = `<tr><td colspan="11" style="color:#dc2626; padding:25px;">❌ ${data.error}</td></tr>`;
+        return;
+      }
+
+      LAST_SUMMARY_DATA = data;
+      if (!data.rows || data.rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="padding:30px; color:#64748b;">चुनी गई अवधि में कोई प्रविष्टि नहीं मिली।</td></tr>`;
+        return;
+      }
+
+      let html = data.rows.map((r, i) => `
+        <tr style="background:${i % 2 === 0 ? '#fff' : '#f8fafc'};">
+          <td style="font-weight:bold; color:#64748b;">${i + 1}</td>
+          <td style="text-align:left;">${r.village}</td>
+          <td style="text-align:left; font-weight:700;">${r.name}</td>
+          <td style="font-size:11.5px;">${r.dateRange}</td>
+          <td style="font-weight:600; color:#b45309;">${r.workType}</td>
+          <td style="font-weight:700; color:#1e40af;">${r.workHours}</td>
+          <td>₹${Number(r.workAmt).toLocaleString('en-IN')}</td>
+          <td style="font-weight:700; color:#0284c7;">${r.travelHours}</td>
+          <td>₹${Number(r.travelAmt).toLocaleString('en-IN')}</td>
+          <td style="background:#eff6ff; font-weight:800; color:#1d4ed8;">₹${Number(r.totalAmt).toLocaleString('en-IN')}</td>
+          <td style="font-weight:700;">${r.vehicleNo}</td>
+        </tr>
+      `).join('');
+
+      html += `<tr style="background:#1e293b; color:#fff; font-weight:800;">
+        <td colspan="5" style="text-align:right;">📊 कुल महायोग (GRAND TOTAL):</td>
+        <td>${data.totals.workHours}</td>
+        <td>₹${Number(data.totals.workAmt).toLocaleString('en-IN')}</td>
+        <td>${data.totals.travelHours}</td>
+        <td>₹${Number(data.totals.travelAmt).toLocaleString('en-IN')}</td>
+        <td style="background:#2563eb;">₹${Number(data.totals.totalAmt).toLocaleString('en-IN')}</td>
+        <td>-</td>
+      </tr>`;
+
+      tbody.innerHTML = html;
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="11" style="color:#dc2626; padding:25px;">❌ नेटवर्क त्रुटि</td></tr>`;
+    }
+  }
+
+  // ==================== 3. DYNAMIC IMPLEMENT MODAL ====================
+  function openImplementModal() {
+    const box = document.getElementById('activeImplementsChips');
+    box.innerHTML = DYNAMIC_IMPLEMENTS.map(imp => `<span class="imp-chip">⚙️ ${imp}</span>`).join('');
+    document.getElementById('newImplementName').value = '';
+    document.getElementById('implementModal').style.display = 'flex';
+  }
+  function closeImplementModal() {
+    document.getElementById('implementModal').style.display = 'none';
+  }
+
+  async function saveNewImplement() {
+    const name = document.getElementById('newImplementName').value.trim();
+    if (!name) return alert('कृपया नए यंत्र का नाम दर्ज करें!');
+
+    const btn = document.getElementById('btnSaveImp');
+    btn.disabled = true;
+    btn.innerText = 'जोड़ा जा रहा है...';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addDynamicImplement', token: SESSION.token, implement_name: name })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        DYNAMIC_IMPLEMENTS = json.implements;
+        renderMasikHeader(DYNAMIC_IMPLEMENTS);
+        openImplementModal();
+        alert(`✅ नया यंत्र '${name}' सफलतापूर्वक जोड़ दिया गया है!`);
+      } else {
+        alert('❌ ' + (json.error || 'त्रुटि'));
+      }
+    } catch (e) {
+      alert('❌ नेटवर्क त्रुटि');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '✅ जोड़ें';
+    }
+  }
+
+  // ==================== 4. OPENING TRACTOR HOURS MODAL ====================
+  async function openOpeningHoursModal() {
+    document.getElementById('openingHoursModal').style.display = 'flex';
+    const container = document.getElementById('openingHoursRows');
+    container.innerHTML = '<div style="text-align:center; padding:15px; color:#64748b;">वाहनों की सूची लोड हो रही है...</div>';
+
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', 'getMasikConfig');
+      url.searchParams.set('token', SESSION.token);
+      const res = await fetch(url.toString());
+      const cfg = await res.json();
+
+      const vehicles = cfg.vehicles || ["6085", "0177", "4675", "4679", "4680", "5513", "5514", "4681", "0528", "5516", "Mahindra 1", "mahindra 2", "mahindra 3", "Mahindra 4", "Mahindra 5"];
+      const openingMap = cfg.opening_hours || {};
+
+      container.innerHTML = vehicles.map(v => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1;">
+          <strong style="font-size:13.5px; color:#0f172a;">🚜 वाहन: ${v}</strong>
+          <input type="text" data-vehicle="${v}" class="op-hr-inp" value="${openingMap[v] || '0:00'}" placeholder="0:00" style="width:120px; padding:6px 10px; border:1px solid #94a3b8; border-radius:6px; font-weight:bold; text-align:center;" />
+        </div>
+      `).join('');
+    } catch (e) {
+      container.innerHTML = '<div style="color:#dc2626;">डेटा लोड विफल</div>';
+    }
+  }
+  function closeOpeningHoursModal() {
+    document.getElementById('openingHoursModal').style.display = 'none';
+  }
+
+  async function saveOpeningHours() {
+    const inputs = document.querySelectorAll('.op-hr-inp');
+    const openingMap = {};
+    inputs.forEach(inp => {
+      openingMap[inp.getAttribute('data-vehicle')] = inp.value.trim() || '0:00';
+    });
+
+    const btn = document.getElementById('btnSaveOpening');
+    btn.disabled = true;
+    btn.innerText = 'सेव हो रहा है...';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'saveVehicleOpeningHours', token: SESSION.token, opening_hours: openingMap })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        alert('✅ सभी ट्रैक्टरों के प्रारंभिक कार्य घंटे सुरक्षित हो गए हैं! अब हर महीने के घंटे इनमें अपने आप जुड़ते जाएंगे।');
+        closeOpeningHoursModal();
+        loadActiveReport();
+      } else {
+        alert('❌ ' + (json.error || 'सेव विफल'));
+      }
+    } catch (e) {
+      alert('❌ नेटवर्क त्रुटि');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '💾 प्रारंभिक घंटे सुरक्षित करें';
+    }
+  }
+
+  // ==================== 5. EXCEL EXPORT ====================
+  function exportActiveExcel() {
+    const sDate = document.getElementById('rep_start_date').value;
+    const eDate = document.getElementById('rep_end_date').value;
+    const tableId = ACTIVE_TAB === 'MASIK' ? 'masikTable' : 'summaryTable';
+    const fileName = (ACTIVE_TAB === 'MASIK' ? 'Masik_Patrak_' : 'Summary_Report_') + sDate + '_to_' + eDate + '.xls';
+
+    const tableHtml = document.getElementById(tableId).outerHTML;
+    const blob = new Blob([`<html><head><meta charset="UTF-8"></head><body>${tableHtml}</body></html>`], { type: 'application/vnd.ms-excel' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    a.click();
+  }
+</script>
+</body>
+</html>
