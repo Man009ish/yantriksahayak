@@ -499,7 +499,7 @@
 
       tbody.innerHTML = html;
     } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="${colSpan}" style="color:#dc2626; padding:25px;">❌ नेटवर्क त्रुटि</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" style="color:#dc2626; padding:25px;">❌ त्रुटि: ${e.message || 'नेटवर्क त्रुटि'}</td></tr>`;
     }
   }
 
@@ -556,7 +556,7 @@
 
       tbody.innerHTML = html;
     } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="11" style="color:#dc2626; padding:25px;">❌ नेटवर्क त्रुटि</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" style="color:#dc2626; padding:25px;">❌ त्रुटि: ${e.message || 'नेटवर्क त्रुटि'}</td></tr>`;
     }
   }
 
@@ -594,7 +594,7 @@
         alert('❌ ' + (json.error || 'त्रुटि'));
       }
     } catch (e) {
-      alert('❌ नेटवर्क त्रुटि');
+      alert('❌ त्रुटि: ' + (e.message || 'नेटवर्क त्रुटि'));
     } finally {
       btn.disabled = false;
       btn.innerText = '✅ जोड़ें';
@@ -656,7 +656,7 @@
         alert('❌ ' + (json.error || 'सेव विफल'));
       }
     } catch (e) {
-      alert('❌ नेटवर्क त्रुटि');
+      alert('❌ त्रुटि: ' + (e.message || 'नेटवर्क त्रुटि'));
     } finally {
       btn.disabled = false;
       btn.innerText = '💾 प्रारंभिक घंटे सुरक्षित करें';
