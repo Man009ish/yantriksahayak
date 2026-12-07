@@ -34,7 +34,7 @@
   }
 </script>
 
-<!-- ================= 1. SINGLE LOGIN SCREEN (WITH GOV EMBLEMS) ================= -->
+<!-- ================= 1. SINGLE LOGIN SCREEN (WITH GOV EMBLEMS - NO OTP, DEVICE LOCK ONLY) ================= -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-4">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-emerald-700/30">
     <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 text-white p-6 text-center border-b-4 border-amber-400">
@@ -50,7 +50,7 @@
     <form id="loginForm" class="p-6 space-y-4">
       <div>
         <label class="block text-xs font-bold text-slate-600 uppercase mb-1">यूजरनेम / मोबाइल नंबर</label>
-        <input type="text" id="loginUser" required placeholder="उदा. manish या utpal" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-base font-medium" />
+        <input type="text" id="loginUser" required placeholder="उदा. dantewada_op या geedam_op" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-base font-medium" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-600 uppercase mb-1">पासवर्ड / 4-अंक MPIN</label>
@@ -65,7 +65,7 @@
 
       <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
         <span>Device ID: <strong id="displayDeviceId" class="text-slate-700 font-mono"></strong></span>
-        <span class="text-emerald-700 font-semibold">🛡️ Role & Device Locked</span>
+        <span class="text-emerald-700 font-semibold">🔒 1-Device Lock Active</span>
       </div>
     </form>
   </div>
@@ -99,7 +99,7 @@
   </header>
 
   <div class="flex-1 flex flex-col md:flex-row">
-    <!-- SIDEBAR NAVIGATION (MASIK & SUMMARY COMBINED INTO ONE UNIFIED TAB) -->
+    <!-- SIDEBAR NAVIGATION -->
     <aside id="sidebar" class="fixed inset-y-0 left-0 top-14 md:top-0 z-40 w-64 bg-emerald-950 text-emerald-100 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 flex flex-col justify-between shadow-xl">
       <nav id="navMenu" class="p-3 space-y-1.5 overflow-y-auto"></nav>
 
@@ -118,7 +118,6 @@
 <script>
   let SESSION = null;
 
-  // ✅ मासिक पत्रक और समरी रिपोर्ट को एक ही टैब 'मासिक एवं समरी रिपोर्ट (Masik & Summary)' में एकीकृत किया गया है
   const ALL_TABS = [
     { id: 'dashboard',   label: 'डैशबोर्ड (Dashboard)',                icon: '📊', file: 'dashboard.html' },
     { id: 'payment',     label: 'पैसा जमा / वापसी (Payment)',           icon: '💰', file: 'payment.html' },
@@ -129,6 +128,8 @@
     { id: 'report5in1',  label: '5-in-1 खतौनी रिपोर्ट',                 icon: '📑', file: 'report5in1.html' },
     { id: 'admin_users', label: 'यूजर व डिवाइस कंट्रोल',                icon: '🛡️', file: null }
   ];
+
+  const ASSIGNABLE_TAB_KEYS = ['dashboard', 'payment', 'karye_adesh', 'vahan', 'ledger', 'masik', 'report5in1'];
 
   document.getElementById('displayDeviceId').innerText = getDeviceId();
 
@@ -254,7 +255,7 @@
 
   async function renderAdminUsers() {
     const area = document.getElementById('contentArea');
-    area.innerHTML = '<div class="p-6 bg-white rounded-2xl font-bold text-slate-600">यूजर सूची लोड हो रही है...</div>';
+    area.innerHTML = '<div class="p-6 bg-white rounded-2xl font-bold text-slate-600">ब्लॉक यूजर सूची लोड हो रही है...</div>';
     try {
       const url = new URL(API_URL);
       url.searchParams.set('action', 'getUsersList');
@@ -264,39 +265,114 @@
       if (!Array.isArray(users)) return;
 
       area.innerHTML = `
-        <div class="max-w-5xl mx-auto">
-          <h2 class="text-xl font-bold text-slate-800 mb-4">🛡️ यूजर, टैब एवं मोबाइल डिवाइस अप्रूवल कंट्रोल</h2>
+        <div class="max-w-6xl mx-auto">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 mb-4 flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">🛡️ ब्लॉक यूजर, टैब, वाहन व डिवाइस लॉक कंट्रोल</h2>
+              <p class="text-xs text-slate-500">दंतेवाड़ा, गीदम, कटेकल्याण व कुआकोंडा के यूज़र्स के लिए टैब्स, वाहन और लॉक्ड मोबाइल ID नियंत्रित करें</p>
+            </div>
+            <button onclick="renderAdminUsers()" class="bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">🔄 रिफ्रेश</button>
+          </div>
+
           <div class="space-y-3">
-            ${users.map(u => `
-              <div class="bg-white p-4 rounded-2xl shadow-xs border flex flex-col md:flex-row justify-between gap-4">
-                <div>
-                  <div class="font-bold text-base">${u[3] || u[0]} (<span class="text-emerald-700">${u[0]}</span>) — <span class="text-xs bg-slate-100 px-2 py-0.5 rounded">${u[2]}</span></div>
-                  <div class="text-xs text-slate-600 mt-1">ब्लॉक: <strong>${u[4] || '-'}</strong> | वाहन: <strong>${u[5] || '-'}</strong></div>
-                  <div class="text-xs text-slate-500 mt-0.5">असाइन टैब्स: <code>${u[6] || 'ALL'}</code></div>
-                  <div class="text-xs mt-1">
-                    लॉक्ड डिवाइस: <strong class="font-mono text-emerald-700">${u[8] || 'कोई नहीं'}</strong>
-                    ${u[9] ? ` | <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">नया अनुरोध: ${u[9]}</span>` : ''}
+            ${users.map((u, idx) => {
+              const userId = u[0] || '';
+              const role = u[2] || 'OPERATOR';
+              const name = u[3] || userId;
+              const block = u[4] || '';
+              const vehicles = u[5] || '';
+              const tabsStr = String(u[6] || '').toLowerCase();
+              const lockedDev = u[8] || '';
+              const pendingDev = u[9] || '';
+
+              const tabChecks = ASSIGNABLE_TAB_KEYS.map(tk => {
+                const tInfo = ALL_TABS.find(x => x.id === tk);
+                const isChecked = tabsStr.includes('all') || tabsStr.split(',').map(s => s.trim()).includes(tk);
+                return `<label class="inline-flex items-center gap-1.5 text-xs bg-slate-50 border px-2.5 py-1 rounded-lg cursor-pointer">
+                  <input type="checkbox" class="u-tab-chk_${idx}" value="${tk}" ${isChecked ? 'checked' : ''} />
+                  <span>${tInfo ? tInfo.label.split(' ')[0] + ' ' + tk : tk}</span>
+                </label>`;
+              }).join('');
+
+              return `
+              <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
+                <div class="flex flex-col md:flex-row justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-base">${name} (<span class="text-emerald-700">${userId}</span>) — <span class="text-xs bg-slate-100 px-2 py-0.5 rounded">${role}</span></div>
+                    <div class="text-xs mt-1">
+                      🔒 लॉक्ड डिवाइस: <strong class="font-mono text-emerald-700">${lockedDev || 'कोई नहीं (पहली लॉगिन पर लॉक होगा)'}</strong>
+                      ${pendingDev ? ` | <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">⏳ नया डिवाइस अनुरोध: ${pendingDev}</span>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${pendingDev ? `<button onclick="manageDevice('${userId}', 'ALLOW', '${pendingDev}')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">✅ नया मोबाइल Allow करें</button>` : ''}
+                    ${lockedDev ? `<button onclick="manageDevice('${userId}', 'RESET', '')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">🔓 डिवाइस लॉक रीसेट</button>` : ''}
                   </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  ${u[9] ? `<button onclick="manageDevice('${u[0]}', 'ALLOW')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">✅ नया मोबाइल Allow करें</button>` : ''}
-                  ${u[8] ? `<button onclick="manageDevice('${u[0]}', 'RESET')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">🔓 डिवाइस लॉक रीसेट करें</button>` : ''}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">विकासखंड (Block)</label>
+                    <select id="u_block_${idx}" class="w-full px-3 py-2 rounded-lg border text-xs font-bold bg-slate-50">
+                      <option value="ALL" ${block === 'ALL' ? 'selected' : ''}>ALL (सभी विकासखंड)</option>
+                      <option value="दंतेवाड़ा" ${block === 'दंतेवाड़ा' ? 'selected' : ''}>दंतेवाड़ा</option>
+                      <option value="गीदम" ${block === 'गीदम' ? 'selected' : ''}>गीदम</option>
+                      <option value="कटेकल्याण" ${block === 'कटेकल्याण' ? 'selected' : ''}>कटेकल्याण</option>
+                      <option value="कुआकोंडा" ${block === 'कुआकोंडा' ? 'selected' : ''}>कुआकोंडा</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">असाइन वाहन (कॉमा से अलग लिखें, उदा. 6085, CG02 1)</label>
+                    <input type="text" id="u_veh_${idx}" value="${vehicles}" class="w-full px-3 py-2 rounded-lg border text-xs font-bold" />
+                  </div>
                 </div>
-              </div>
-            `).join('')}
+
+                <div>
+                  <div class="text-[11px] font-bold text-slate-500 mb-1.5">असाइन टैब्स (जो टैब टिक होगा, केवल वही दिखेगा):</div>
+                  <div class="flex flex-wrap gap-1.5">${tabChecks}</div>
+                </div>
+
+                <div class="flex justify-end">
+                  <button onclick="saveUserPermissions('${userId}', ${idx})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">💾 ब्लॉक, वाहन व टैब्स सेव करें</button>
+                </div>
+              </div>`;
+            }).join('')}
           </div>
         </div>
       `;
     } catch (e) {}
   }
 
-  async function manageDevice(targetUser, actionType) {
+  async function manageDevice(targetUser, actionType, devId) {
     const res = await fetch(API_URL, {
       method: 'POST',
-      body: JSON.stringify({ action: 'approveDevice', token: SESSION.token, target_user: targetUser, approve_action: actionType })
+      body: JSON.stringify({ action: 'approveDevice', token: SESSION.token, target_user: targetUser, approve_action: actionType, device_id: devId })
     });
     const json = await res.json();
-    if (json.status === 'success') { alert('✅ अपडेट सफल!'); renderAdminUsers(); }
+    if (json.status === 'success') { alert('✅ डिवाइस स्टेटस अपडेट हो गया!'); renderAdminUsers(); }
+  }
+
+  async function saveUserPermissions(targetUser, idx) {
+    const selectedTabs = Array.from(document.querySelectorAll('.u-tab-chk_' + idx + ':checked')).map(c => c.value);
+    const newBlock = document.getElementById('u_block_' + idx).value;
+    const newVehicles = document.getElementById('u_veh_' + idx).value.trim();
+
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'approveDevice',
+        token: SESSION.token,
+        target_user: targetUser,
+        new_block: newBlock,
+        new_vehicles: newVehicles,
+        new_tabs: selectedTabs.length === ASSIGNABLE_TAB_KEYS.length ? 'ALL' : selectedTabs.join(',')
+      })
+    });
+    const json = await res.json();
+    if (json.status === 'success') {
+      alert(`✅ '${targetUser}' के ब्लॉक, वाहन और टैब्स अपडेट हो गए!`);
+      renderAdminUsers();
+    }
   }
 </script>
 </body>
