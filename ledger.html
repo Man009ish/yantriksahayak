@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>360° कृषक एवं ग्राम लेज़र स्टूडियो - यांत्रिक सहायक 2.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 12px;
+      color: #0f172a;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      max-width: 1420px;
+      margin: 0 auto 12px auto;
+      background: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .btn {
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-green { background: #047857; }
+    .btn-red { background: #dc2626; }
+    .btn-wa { background: #16a34a; }
+    .btn-dark { background: #334155; }
+
+    /* SPLIT SCREEN GRID */
+    .ledger-grid {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 375px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .ledger-grid { grid-template-columns: 1fr; }
+      .mobile-view-bar { display: flex !important; }
+      .left-panel { position: static !important; max-height: 82vh !important; }
+    }
+
+    /* LEFT CLICKABLE DIRECTORY PANEL */
+    .left-panel {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      position: sticky;
+      top: 10px;
+      max-height: 89vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .search-box {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+    .search-box:focus { border-color: #047857; outline: none; }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: bold;
+      padding: 4px 9px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pill.active {
+      background: #047857;
+      color: #fff;
+      border-color: #047857;
+    }
+
+    .directory-list {
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+    .farmer-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .farmer-card:hover { background: #f8fafc; border-color: #94a3b8; }
+    .farmer-card.active {
+      background: #ecfdf5;
+      border: 1.5px solid #059669;
+      box-shadow: 0 2px 6px rgba(5,150,105,0.12);
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* RIGHT 360 PROFILE PANEL */
+    .right-panel {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .kpi-title { font-size: 11.5px; color: #475569; font-weight: bold; margin-bottom: 4px; }
+    .kpi-num { font-size: 17px; font-weight: 700; color: #0f172a; }
+
+    /* SUB-TABS FOR WORK LOGS vs PAYMENT IN/OUT */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .sub-tab-btn {
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: #1e3a8a;
+      color: #fff;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { background: #f1f5f9; font-weight: bold; color: #1e293b; }
+    tr:hover td { background: #f8fafc; }
+  </style>
+</head>
+<body>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbz6WavM44HK3wsK5aXEP5V-lrYtTlRGsZwhXscQb8ZxPstdXZqqNqX8k8wyp1OrlColYQ/exec";
+  const SESSION = JSON.parse(localStorage.getItem('ys_session') || 'null');
+  if (!SESSION || !SESSION.token) {
+    window.top.location.href = './index.html';
+  }
+</script>
+
+<!-- TOP HEADER BAR -->
+<div class="top-bar">
+  <div style="display:flex; align-items:center; gap:8px;">
+    <span style="font-size:16px; font-weight:bold; color:#065f46;">📒 360° कृषक एवं ग्राम लेज़र स्टूडियो</span>
+    <span style="font-size:11px; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:10px; font-weight:bold;">पैसा जमा + Master सिंक</span>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="btn btn-dark" onclick="loadAllDirectory()">🔄 सूची रिफ्रेश</button>
+    <button type="button" class="btn btn-green" onclick="downloadCorrectSummaryExcel()">📊 Excel डाउनलोड</button>
+    <button type="button" class="btn btn-red" onclick="generateIframePrint()">📄 PDF / Invoice प्रिंट</button>
+    <button type="button" class="btn btn-wa" onclick="sendLedgerToWhatsAppOutside()">💬 WhatsApp भेजें</button>
+  </div>
+</div>
+
+<!-- MOBILE VIEW SWITCHER -->
+<div class="mobile-view-bar" style="display:none; max-width:1420px; margin:0 auto 10px auto; background:#1e293b; padding:5px; border-radius:10px; gap:6px;">
+  <button type="button" id="mobBtnList" onclick="setLedgerMobilePane('LIST')" style="flex:1; padding:9px; border:none; border-radius:7px; font-weight:bold; font-size:13px; background:#10b981; color:#fff; cursor:pointer; font-family:inherit;">👤 1. कृषक / ग्राम सूची</button>
+  <button type="button" id="mobBtnDetail" onclick="setLedgerMobilePane('DETAIL')" style="flex:1; padding:9px; border:none; border-radius:7px; font-weight:bold; font-size:13px; background:transparent; color:#cbd5e1; cursor:pointer; font-family:inherit;">📊 2. 360° लेज़र देखें</button>
+</div>
+
+<div class="ledger-grid">
+  <!-- ================= LEFT PANEL: CLICKABLE FARMERS & VILLAGES ================= -->
+  <div class="left-panel" id="leftDirectoryPanel">
+    <input type="text" id="dirSearchInput" class="search-box" onkeyup="renderDirectoryList()" placeholder="🔍 कृषक नाम, मोबाइल नं. या ग्राम खोजें..." />
+
+    <div class="filter-pills">
+      <button type="button" class="pill active" id="pill_ALL" onclick="setFilterMode('ALL')">सभी कृषक</button>
+      <button type="button" class="pill" id="pill_DUE" onclick="setFilterMode('DUE')">🚨 लेना है</button>
+      <button type="button" class="pill" id="pill_PAY" onclick="setFilterMode('PAY')">💰 देना है</button>
+      <button type="button" class="pill" id="pill_VILLAGE" onclick="setFilterMode('VILLAGE')">📍 ग्राम-वार</button>
+    </div>
+
+    <div class="directory-list" id="directoryContainer">
+      <div style="text-align:center; padding:25px; color:#64748b; font-size:13px;">लाइव कृषक सूची लोड हो रही है...</div>
+    </div>
+  </div>
+
+  <!-- ================= RIGHT PANEL: 360° PROFILE + TRACTOR LOGS + PAYMENT IN/OUT ================= -->
+  <div class="right-panel" id="rightProfilePanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
+      <div>
+        <h2 id="profTitle" style="margin:0; font-size:17px; color:#0f172a;">कृपया बाईं सूची से किसी कृषक या ग्राम पर क्लिक करें</h2>
+        <div id="profSubMeta" style="font-size:12px; color:#475569; margin-top:2px;">क्लिक करते ही ट्रैक्टर कार्य विवरण और पैसा जमा/वापसी का पूरा लेज़र खुल जाएगा</div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:6px; background:#fffbeb; padding:6px 10px; border-radius:8px; border:1px solid #fde68a;">
+        <span style="font-size:11.5px; font-weight:bold; color:#b45309;">अन्य राशि (₹):</span>
+        <input type="number" id="v_profit_amt" value="0" oninput="recalcWithExtra(this.value)" style="width:90px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:bold; font-size:13px;" />
+      </div>
+    </div>
+
+    <!-- 5 KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-title">कुल कार्य घंटे</div>
+        <div class="kpi-num" id="lbl_work_hrs" style="color:#1e3a8a;">00:00</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-title">कुल परिवहन घंटे</div>
+        <div class="kpi-num" id="lbl_travel_hrs" style="color:#0284c7;">00:00</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-title">कुल कार्य बिल राशि</div>
+        <div class="kpi-num" id="lbl_bill_amt" style="color:#2563eb;">₹ 0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-title">शुद्ध जमा अग्रिम (In - Out)</div>
+        <div class="kpi-num" id="lbl_adv_amt" style="color:#059669;">₹ 0</div>
+      </div>
+      <div class="kpi-box" id="status_card_block" style="background:#f8fafc;">
+        <div class="kpi-title">अंतिम वसूली / शेष स्थिति</div>
+        <div class="kpi-num" id="lbl_status_text" style="font-size:14.5px;">₹ 0</div>
+      </div>
+    </div>
+
+    <!-- SUB-TABS: 1. TRACTOR WORK LOGS | 2. PAYMENT IN & OUT -->
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab-btn active" id="subTabWork" onclick="switchSubTab('WORK')">
+        🚜 ट्रैक्टर कार्य विवरण (कहाँ-कहाँ चला) <span id="cntWorkBadge" style="background:rgba(255,255,255,0.25); padding:1px 6px; border-radius:8px; font-size:11px;">0</span>
+      </button>
+      <button type="button" class="sub-tab-btn" id="subTabPay" onclick="switchSubTab('PAY')">
+        💰 पैसा जमा व वापसी (Payment In & Out) <span id="cntPayBadge" style="background:#cbd5e1; color:#0f172a; padding:1px 6px; border-radius:8px; font-size:11px;">0</span>
+      </button>
+    </div>
+
+    <!-- VIEW 1: TRACTOR WORK LOGS TABLE -->
+    <div id="viewWorkLogs" class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>वाहन क्र.</th>
+            <th>कार्य दिनांक</th>
+            <th>ऑपरेटर</th>
+            <th>कृषक का नाम</th>
+            <th>ग्राम</th>
+            <th>कार्य प्रकार</th>
+            <th style="text-align:center;">कार्य घंटे</th>
+            <th style="text-align:center;">परिवहन घंटे</th>
+            <th style="text-align:right;">बिल राशि</th>
+          </tr>
+        </thead>
+        <tbody id="workLogsBody">
+          <tr><td colspan="9" style="text-align:center; padding:25px; color:#64748b;">बाईं ओर से किसी कृषक पर क्लिक करें...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- VIEW 2: PAYMENT IN & OUT TRANSACTIONS TABLE -->
+    <div id="viewPayLogs" class="table-wrap" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>रसीद / वाउचर क्र.</th>
+            <th>दिनांक</th>
+            <th>प्रकार</th>
+            <th>कृषक का नाम</th>
+            <th>ग्राम</th>
+            <th>विवरण / कार्य</th>
+            <th style="text-align:right;">राशि (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="payLogsBody">
+          <tr><td colspan="7" style="text-align:center; padding:25px; color:#64748b;">कोई लेनदेन रिकॉर्ड नहीं</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  let ALL_FARMERS = [];
+  let FILTER_MODE = 'ALL';
+  let SELECTED_KEY = '';
+  let CURRENT_SEARCH_TYPE = 'farmer';
+  let ACTIVE_PROFILE = null;
+
+  function setLedgerMobilePane(pane) {
+    if (window.innerWidth > 1024) return;
+    const leftP = document.getElementById('leftDirectoryPanel');
+    const rightP = document.getElementById('rightProfilePanel');
+    const bL = document.getElementById('mobBtnList');
+    const bD = document.getElementById('mobBtnDetail');
+    if (pane === 'DETAIL') {
+      leftP.style.display = 'none';
+      rightP.style.display = 'block';
+      bD.style.background = '#0284c7'; bD.style.color = '#fff';
+      bL.style.background = 'transparent'; bL.style.color = '#cbd5e1';
+    } else {
+      leftP.style.display = 'flex';
+      rightP.style.display = 'none';
+      bL.style.background = '#10b981'; bL.style.color = '#fff';
+      bD.style.background = 'transparent'; bD.style.color = '#cbd5e1';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (window.innerWidth <= 1024) setLedgerMobilePane('LIST');
+    await loadAllDirectory();
+  });
+
+  async function loadAllDirectory() {
+    const box = document.getElementById('directoryContainer');
+    box.innerHTML = '<div style="text-align:center; padding:25px; color:#64748b; font-size:13px;">लाइव डेटा लोड हो रहा है...</div>';
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', 'getAllFarmers');
+      url.searchParams.set('token', SESSION.token);
+      const res = await fetch(url.toString());
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        ALL_FARMERS = data;
+        renderDirectoryList();
+        if (ALL_FARMERS.length > 0 && !SELECTED_KEY && window.innerWidth > 1024) {
+          openProfile(ALL_FARMERS[0].name, 'farmer');
+        }
+      }
+    } catch (e) {
+      box.innerHTML = '<div style="text-align:center; padding:20px; color:#dc2626;">नेटवर्क त्रुटि</div>';
+    }
+  }
+
+  function setFilterMode(mode) {
+    FILTER_MODE = mode;
+    document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
+    const activeP = document.getElementById('pill_' + mode);
+    if (activeP) activeP.classList.add('active');
+    renderDirectoryList();
+  }
+
+  function renderDirectoryList() {
+    const q = (document.getElementById('dirSearchInput').value || '').trim().toLowerCase();
+    const box = document.getElementById('directoryContainer');
+
+    if (FILTER_MODE === 'VILLAGE') {
+      const villageMap = {};
+      ALL_FARMERS.forEach(f => {
+        const v = (f.village || 'अन्य').trim();
+        if (q && v.toLowerCase().indexOf(q) === -1 && f.name.toLowerCase().indexOf(q) === -1) return;
+        if (!villageMap[v]) villageMap[v] = { village: v, count: 0 };
+        villageMap[v].count++;
+      });
+      const vList = Object.values(villageMap);
+      box.innerHTML = vList.map(v => `
+        <div class="farmer-card ${SELECTED_KEY === ('V:' + v.village) ? 'active' : ''}" onclick="openProfile('${v.village.replace(/'/g, "\\'")}', 'village')">
+          <div>
+            <div style="font-weight:bold; font-size:14px; color:#0f172a;">📍 ग्राम: ${v.village}</div>
+            <div style="font-size:11.5px; color:#475569;">कुल कृषक: ${v.count}</div>
+          </div>
+          <span class="status-pill" style="background:#0284c7;">ग्राम लेज़र →</span>
+        </div>
+      `).join('') || '<div style="text-align:center; padding:15px; color:#94a3b8;">कोई ग्राम नहीं मिला</div>';
+      return;
+    }
+
+    const filtered = ALL_FARMERS.filter(f => {
+      if (FILTER_MODE === 'DUE' && f.dueText.indexOf('लेना है') === -1) return false;
+      if (FILTER_MODE === 'PAY' && f.dueText.indexOf('देना है') === -1) return false;
+      if (!q) return true;
+      return (
+        (f.name && f.name.toLowerCase().includes(q)) ||
+        (f.mobile && f.mobile.toLowerCase().includes(q)) ||
+        (f.village && f.village.toLowerCase().includes(q))
+      );
+    });
+
+    box.innerHTML = filtered.map(f => {
+      const isSelected = SELECTED_KEY === ('F:' + f.name);
+      return `
+        <div class="farmer-card ${isSelected ? 'active' : ''}" onclick="openProfile('${f.name.replace(/'/g, "\\'")}', 'farmer')">
+          <div style="min-width:0;">
+            <div style="font-weight:bold; font-size:13.5px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.name}</div>
+            <div style="font-size:11px; color:#475569; margin-top:2px;">ग्राम: ${f.village || '-'} | मो: ${f.mobile || '-'}</div>
+          </div>
+          <span class="status-pill" style="background:${f.dueColor || '#64748b'};">${f.dueText}</span>
+        </div>
+      `;
+    }).join('') || '<div style="text-align:center; padding:15px; color:#94a3b8;">कोई कृषक नहीं मिला</div>';
+  }
+
+  async function openProfile(queryName, type) {
+    CURRENT_SEARCH_TYPE = type;
+    SELECTED_KEY = (type === 'village' ? 'V:' : 'F:') + queryName;
+    renderDirectoryList();
+
+    document.getElementById('profTitle').innerText = (type === 'village' ? '📍 ग्राम लेज़र: ' : '👤 ') + queryName;
+    document.getElementById('profSubMeta').innerText = '🔄 पूरा विवरण लोड हो रहा है...';
+    document.getElementById('v_profit_amt').value = 0;
+
+    if (window.innerWidth <= 1024) setLedgerMobilePane('DETAIL');
+
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set('action', 'getFarmerDetails');
+      url.searchParams.set('token', SESSION.token);
+      url.searchParams.set('farmerName', queryName);
+      url.searchParams.set('searchType', type);
+      const res = await fetch(url.toString());
+      const data = await res.json();
+      if (!data || data.error) {
+        document.getElementById('profSubMeta').innerText = '❌ डेटा लोड नहीं हो सका';
+        return;
+      }
+
+      ACTIVE_PROFILE = data;
+      document.getElementById('profSubMeta').innerText =
+        `ग्राम: ${data.village || queryName} | मोबाईल: ${data.mobile || '---'} | कुल जमा (In): ₹${(data.totalIn || 0).toLocaleString('en-IN')} | कुल वापसी (Out): ₹${(data.totalOut || 0).toLocaleString('en-IN')}`;
+
+      recalcWithExtra(0);
+      renderProfileTables(data);
+    } catch (e) {
+      document.getElementById('profSubMeta').innerText = '❌ नेटवर्क त्रुटि';
+    }
+  }
+
+  function recalcWithExtra(extraVal) {
+    if (!ACTIVE_PROFILE) return;
+    const extra = parseFloat(extraVal) || 0;
+    const totalBill = (ACTIVE_PROFILE.totalBillAmount || 0) + extra;
+    const netAdv = ACTIVE_PROFILE.netAdvance || 0;
+    const diff = netAdv - totalBill;
+
+    document.getElementById('lbl_work_hrs').innerText = ACTIVE_PROFILE.totalWorkHours || '00:00';
+    document.getElementById('lbl_travel_hrs').innerText = ACTIVE_PROFILE.totalTravelHours || '00:00';
+    document.getElementById('lbl_bill_amt').innerText = '₹ ' + totalBill.toLocaleString('en-IN');
+    document.getElementById('lbl_adv_amt').innerText = '₹ ' + netAdv.toLocaleString('en-IN');
+
+    const card = document.getElementById('status_card_block');
+    const txt = document.getElementById('lbl_status_text');
+    if (diff < 0) {
+      card.style.background = '#fef2f2';
+      card.style.borderColor = '#fecaca';
+      txt.style.color = '#dc2626';
+      txt.innerHTML = `₹ ${Math.abs(diff).toLocaleString('en-IN')}<br><span style="font-size:11px;">पैसा लेना है 🚨</span>`;
+    } else if (diff > 0) {
+      card.style.background = '#ecfdf5';
+      card.style.borderColor = '#a7f3d0';
+      txt.style.color = '#059669';
+      txt.innerHTML = `₹ ${diff.toLocaleString('en-IN')}<br><span style="font-size:11px;">देना है (शेष) ✅</span>`;
+    } else {
+      card.style.background = '#f8fafc';
+      card.style.borderColor = '#cbd5e1';
+      txt.style.color = '#475569';
+      txt.innerHTML = `₹ 0<br><span style="font-size:11px;">हिसाब बराबर ✓</span>`;
+    }
+  }
+
+  function renderProfileTables(data) {
+    const wLogs = data.workLogs || [];
+    const pLogs = data.transactions || [];
+
+    document.getElementById('cntWorkBadge').innerText = wLogs.length;
+    document.getElementById('cntPayBadge').innerText = pLogs.length;
+
+    document.getElementById('workLogsBody').innerHTML = wLogs.map(r => `
+      <tr>
+        <td style="text-align:center; font-weight:bold; color:#065f46;">${r.vehicleNo}</td>
+        <td>${r.date}</td>
+        <td>${r.operator}</td>
+        <td><b>${r.farmerName}</b></td>
+        <td>${r.village}</td>
+        <td style="color:#b45309; font-weight:bold;">${r.workType}</td>
+        <td style="text-align:center; font-weight:bold;">${r.workHours}</td>
+        <td style="text-align:center;">${r.travelHours}</td>
+        <td style="text-align:right; font-weight:bold; color:#2563eb;">₹ ${Number(r.billAmount || 0).toLocaleString('en-IN')}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="9" style="text-align:center; padding:20px; color:#94a3b8;">इस कृषक/ग्राम का कोई ट्रैक्टर कार्य लॉग नहीं मिला</td></tr>';
+
+    document.getElementById('payLogsBody').innerHTML = pLogs.map(t => `
+      <tr>
+        <td><b>${t.rec_no}</b></td>
+        <td>${t.date}</td>
+        <td style="font-weight:bold; color:${t.isOut ? '#dc2626' : '#059669'};">${t.type}</td>
+        <td>${t.farmer_name || data.name}</td>
+        <td>${t.village || data.village || '-'}</td>
+        <td>${t.work}</td>
+        <td style="text-align:right; font-weight:bold; color:${t.isOut ? '#dc2626' : '#059669'};">${t.isOut ? '-' : '+'} ₹ ${Number(t.amount || 0).toLocaleString('en-IN')}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">कोई रसीद या वापसी वाउचर नहीं मिला</td></tr>';
+  }
+
+  function switchSubTab(tab) {
+    const isWork = (tab === 'WORK');
+    document.getElementById('viewWorkLogs').style.display = isWork ? 'block' : 'none';
+    document.getElementById('viewPayLogs').style.display = isWork ? 'none' : 'block';
+    document.getElementById('subTabWork').classList.toggle('active', isWork);
+    document.getElementById('subTabPay').classList.toggle('active', !isWork);
+  }
+
+  function performOption1Grouping(rows) {
+    const groups = {};
+    if (!rows) return [];
+
+    rows.forEach(row => {
+      const key = String(row.farmerName).trim() + "_" + String(row.vehicleNo).trim() + "_" + String(row.workType).trim();
+      const parts = String(row.date).split('-');
+      const rowDateObj = parts.length === 3 ? new Date(parts[2], parts[1] - 1, parts[0]) : new Date();
+
+      const wParts = String(row.workHours).split(':');
+      const tParts = String(row.travelHours).split(':');
+      const wMins = (parseInt(wParts[0], 10) || 0) * 60 + (parseInt(wParts[1], 10) || 0);
+      const tMins = (parseInt(tParts[0], 10) || 0) * 60 + (parseInt(tParts[1], 10) || 0);
+
+      if (!groups[key]) {
+        groups[key] = {
+          farmerName: row.farmerName, vehicleNo: row.vehicleNo, workType: row.workType, village: row.village,
+          minDate: rowDateObj, maxDate: rowDateObj, totalWorkMins: wMins, totalTravelMins: tMins, billAmount: row.billAmount
+        };
+      } else {
+        if (rowDateObj < groups[key].minDate) groups[key].minDate = rowDateObj;
+        if (rowDateObj > groups[key].maxDate) groups[key].maxDate = rowDateObj;
+        groups[key].totalWorkMins += wMins;
+        groups[key].totalTravelMins += tMins;
+        groups[key].billAmount += row.billAmount;
+      }
+    });
+
+    const result = [];
+    for (const k in groups) {
+      const g = groups[k];
+      const fmt = (d) => ("0" + d.getDate()).slice(-2) + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + d.getFullYear();
+      const minStr = fmt(g.minDate);
+      const maxStr = fmt(g.maxDate);
+      result.push({
+        farmerName: g.farmerName,
+        vehicleNo: g.vehicleNo,
+        dateRange: (minStr === maxStr) ? minStr : (minStr + " से " + maxStr),
+        workType: g.workType,
+        village: g.village,
+        totalWorkHours: Math.floor(g.totalWorkMins / 60) + ":" + ("0" + (g.totalWorkMins % 60)).slice(-2),
+        totalTravelHours: Math.floor(g.totalTravelMins / 60) + ":" + ("0" + (g.totalTravelMins % 60)).slice(-2),
+        billAmount: g.billAmount
+      });
+    }
+    return result;
+  }
+
+  function downloadCorrectSummaryExcel() {
+    if (!ACTIVE_PROFILE) return alert('कृपया पहले बाईं सूची से किसी कृषक या ग्राम को चुनें!');
+    const d = ACTIVE_PROFILE;
+    const summary = performOption1Grouping(d.workLogs || []);
+    const extra = parseFloat(document.getElementById('v_profit_amt').value) || 0;
+    const totalBill = (d.totalBillAmount || 0) + extra;
+
+    let html = `<table border="1">
+      <tr style="background:#065f46; color:#fff;"><th colspan="8">कार्यालय सहायक कृषि अभियंता, दंतेवाड़ा — कृषक/ग्राम लेज़र रिपोर्ट (${d.name})</th></tr>
+      <tr><th>क्र.</th><th>कृषक का नाम</th><th>वाहन क्रमांक</th><th>अवधि</th><th>कार्य</th><th>कार्य घं०</th><th>परि० घं०</th><th>कुल राशि</th></tr>`;
+
+    summary.forEach((r, i) => {
+      html += `<tr><td>${i + 1}</td><td>${r.farmerName}</td><td>${r.vehicleNo}</td><td>${r.dateRange}</td><td>${r.workType}</td><td>${r.totalWorkHours}</td><td>${r.totalTravelHours}</td><td>${r.billAmount}</td></tr>`;
+    });
+    html += `<tr><th colspan="5">कुल योग</th><th>${d.totalWorkHours}</th><th>${d.totalTravelHours}</th><th>${totalBill}</th></tr>`;
+    html += `<tr><th colspan="7">कुल जमा अग्रिम (Payment In - Out)</th><th>${d.netAdvance}</th></tr>`;
+    html += `<tr><th colspan="7">शेष स्थिति (अग्रिम - बिल)</th><th>${d.netAdvance - totalBill}</th></tr></table>`;
+
+    const blob = new Blob([html], { type: "application/vnd.ms-excel" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Ledger_${d.name.replace(/\s+/g, '_')}.xls`;
+    a.click();
+  }
+
+  function generateIframePrint() {
+    if (!ACTIVE_PROFILE) return alert('कृपया पहले बाईं सूची से किसी कृषक या ग्राम को चुनें!');
+    const d = ACTIVE_PROFILE;
+    const summaryRows = performOption1Grouping(d.workLogs || []);
+    const extra = parseFloat(document.getElementById('v_profit_amt').value) || 0;
+    const totalBill = (d.totalBillAmount || 0) + extra;
+    const diff = d.netAdvance - totalBill;
+    const statusStr = diff < 0
+      ? `Rs. ${Math.abs(diff).toLocaleString('en-IN')} पैसा लेना है 🚨`
+      : `Rs. ${diff.toLocaleString('en-IN')} देना है ✅`;
+    const statusColor = diff < 0 ? "#dc2626" : "#059669";
+
+    const wRows = summaryRows.map((r, i) => `
+      <tr>
+        <td style="text-align:center; font-weight:bold;">${i + 1}</td>
+        <td style="font-weight:bold;">${r.farmerName}</td>
+        <td style="text-align:center; font-weight:bold;">${r.vehicleNo}</td>
+        <td style="white-space:nowrap; text-align:center; font-size:10pt;">${r.dateRange}</td>
+        <td style="font-weight:bold; color:#b45309;">${r.workType}</td>
+        <td style="text-align:center; font-weight:bold;">${r.totalWorkHours}</td>
+        <td style="text-align:center; font-weight:bold;">${r.totalTravelHours}</td>
+        <td style="text-align:right; font-weight:bold; color:#2563eb;">Rs. ${Number(r.billAmount).toLocaleString('en-IN')}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="8" style="text-align:center;">कोई कार्य प्रविष्टि नहीं</td></tr>';
+
+    const pRows = (d.transactions || []).map(t => `
+      <tr>
+        <td><b>${t.rec_no}</b></td>
+        <td>${t.date}</td>
+        <td>${t.type}</td>
+        <td>${t.work}</td>
+        <td style="text-align:right; font-weight:bold;">${t.isOut ? '-' : '+'} Rs. ${Number(t.amount).toLocaleString('en-IN')}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center;">कोई पेमेंट प्रविष्टि नहीं</td></tr>';
+
+    const w = window.open('', '_blank', 'width=940,height=780');
+    w.document.write(`<!DOCTYPE html><html><head><title>लेज़र स्टेटमेंट - ${d.name}</title>
+      <style>
+        @page { size: A4 portrait; margin: 10mm; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; padding: 15px; color: #000; background: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9.5pt; }
+        th, td { border: 1px solid #000; padding: 7px; text-align: left; }
+        th { background: #e2e8f0; font-weight: bold; text-align: center; }
+        .meta-box { display: flex; justify-content: space-between; width: 100%; font-size: 10.5pt; font-weight: bold; border: 1px solid #000; padding: 10px; margin-bottom: 12px; }
+      </style></head><body>
+      <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:14px;">
+        <h2 style="margin:0; font-size:15pt;">कार्यालय सहायक कृषि अभियंता, कृषि अभियांत्रिकी दंतेवाड़ा</h2>
+        <h3 style="margin:5px 0 0 0; font-size:11.5pt;">🚜 कृषक कार्य एवं देय लेज़र विवरणी (समरी रिपोर्ट)</h3>
+        <p style="margin:3px 0 0 0; font-size:9.5pt;">विवरण दिनांक: ${new Date().toLocaleDateString('en-IN')}</p>
+      </div>
+      <div class="meta-box">
+        <div>👤 कृषक / समूह: <span style="font-weight:normal;">${d.name}</span></div>
+        <div>📍 ग्राम: <span style="font-weight:normal;">${d.village || '-'}</span> | 📱 मो.: <span style="font-weight:normal;">${d.mobile || '-'}</span></div>
+      </div>
+      <h4 style="margin:10px 0 4px 0;">1. ट्रैक्टर कार्य विवरण (समूहबद्ध समरी):</h4>
+      <table>
+        <thead><tr><th style="width:45px;">क्रमांक</th><th>कृषक का नाम</th><th style="width:80px;">वाहन क्र.</th><th style="width:155px;">अवधि दिनांक</th><th>कार्य प्रकार</th><th style="width:80px;">कार्य घं.</th><th style="width:80px;">परि. घं.</th><th style="width:105px;">कुल राशि</th></tr></thead>
+        <tbody>${wRows}</tbody>
+      </table>
+      <h4 style="margin:12px 0 4px 0;">2. पैसा जमा एवं वापसी विवरण (Payment In & Out):</h4>
+      <table>
+        <thead><tr><th>रसीद / वाउचर क्र.</th><th>दिनांक</th><th>प्रकार</th><th>विवरण / कार्य</th><th>राशि</th></tr></thead>
+        <tbody>${pRows}</tbody>
+      </table>
+      <div style="margin-top:14px; font-weight:bold; background:#f1f5f9; border:1px solid #000; padding:10px; display:flex; justify-content:space-between; font-size:10.5pt;">
+        <div>⌛ कुल कार्य: ${d.totalWorkHours} घंटे</div>
+        <div>🚜 कुल परिवहन: ${d.totalTravelHours} घंटे</div>
+        <div>💵 शुद्ध एडवांस अग्रिम: Rs. ${d.netAdvance.toLocaleString('en-IN')}</div>
+      </div>
+      <div style="margin-top:10px; padding:10px; border:1px solid #000; font-size:11.5pt; font-weight:bold; text-align:center; color:${statusColor};">
+        🚨 वर्तमान स्थिति ➔ ${statusStr}
+      </div>
+      <div style="margin-top:40px; text-align:right; font-weight:bold; font-size:10.5pt;">यांत्रिक सहायक<br>कृषि अभियांत्रिकी, दंतेवाड़ा</div>
+      <script>window.onload=function(){window.print();setTimeout(function(){window.close();},600);}<\/script>
+    </body></html>`);
+    w.document.close();
+  }
+
+  function sendLedgerToWhatsAppOutside() {
+    if (!ACTIVE_PROFILE) return alert('कृपया पहले बाईं सूची से किसी कृषक या ग्राम को चुनें!');
+    const d = ACTIVE_PROFILE;
+    const summaryRows = performOption1Grouping(d.workLogs || []);
+    const extra = parseFloat(document.getElementById('v_profit_amt').value) || 0;
+    const totalBill = (d.totalBillAmount || 0) + extra;
+    const diff = d.netAdvance - totalBill;
+    const statusMsg = diff < 0
+      ? `Rs. ${Math.abs(diff).toLocaleString('en-IN')} *पैसा लेना है 🚨*`
+      : `Rs. ${diff.toLocaleString('en-IN')} *देना है ✅*`;
+
+    let msg = `*कार्यालय सहायक कृषि अभियंता, दंतेवाड़ा*\n`;
+    msg += `*🚜 कृषक देय लेज़र समरी रिपोर्ट*\n`;
+    msg += `----------------------------------------\n`;
+    msg += `👤 *कृषक / समूह:* ${d.name}\n`;
+    if (d.village) msg += `📍 *ग्राम:* ${d.village}\n`;
+    msg += `📅 *विवरण दिनांक:* ${new Date().toLocaleDateString('en-IN')}\n`;
+    msg += `----------------------------------------\n`;
+
+    summaryRows.forEach((r, idx) => {
+      msg += `*${idx + 1}. कृषक:* ${r.farmerName}\n`;
+      msg += `   • वाहन क्रमांक: ${r.vehicleNo} | अवधि: ${r.dateRange}\n`;
+      msg += `   • कार्य प्रकार: ${r.workType}\n`;
+      msg += `   • कार्य घं०: ${r.totalWorkHours} | परि० घं०: ${r.totalTravelHours}\n`;
+      msg += `   • कुल राशि: Rs. ${Number(r.billAmount).toLocaleString('en-IN')}\n\n`;
+    });
+
+    msg += `----------------------------------------\n`;
+    msg += `⌛ *कुल कार्य अवधि:* ${d.totalWorkHours} घंटे\n`;
+    msg += `🚜 *कुल परिवहन अवधि:* ${d.totalTravelHours} घंटे\n`;
+    msg += `💵 *कुल बिल राशि:* Rs. ${totalBill.toLocaleString('en-IN')}\n`;
+    msg += `📥 *कुल जमा (In):* Rs. ${(d.totalIn || 0).toLocaleString('en-IN')}\n`;
+    if (d.totalOut > 0) msg += `💸 *कुल वापसी (Out):* Rs. ${d.totalOut.toLocaleString('en-IN')}\n`;
+    msg += `💰 *शुद्ध एडवांस अग्रिम:* Rs. ${d.netAdvance.toLocaleString('en-IN')}\n`;
+    msg += `🚨 *वर्तमान स्थिति:* ${statusMsg}`;
+
+    let num = (d.mobile || '').replace(/\D/g, '');
+    if (num.length < 10) {
+      num = prompt('📱 कृपया कृषक का 10 अंकों का मोबाइल नंबर दर्ज करें:');
+    }
+    if (!num) return;
+    num = '91' + num.slice(-10);
+    window.open('https://api.whatsapp.com/send?phone=' + num + '&text=' + encodeURIComponent(msg), '_blank');
+  }
+</script>
+</body>
+</html>
