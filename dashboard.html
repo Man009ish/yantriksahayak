@@ -458,8 +458,22 @@
     loadDashboardData();
   });
 
+  // 0.50 पैसे या उससे अधिक को अगले पूरे रुपये में राउंड ऑफ (Round Half Up) करें
+  function roundRs(n) {
+    const num = Number(n);
+    if (!isFinite(num)) return 0;
+    return num >= 0 ? Math.floor(num + 0.5) : Math.ceil(num - 0.5);
+  }
+
   function formatRs(n) {
-    return '₹' + (Number(n) || 0).toLocaleString('en-IN');
+    return '₹' + roundRs(n).toLocaleString('en-IN');
+  }
+
+  function formatStatusRounded(statusStr, fallbackAmt) {
+    if (statusStr) {
+      return String(statusStr).replace(/([0-9]+(?:\.[0-9]+)?)/g, (m) => roundRs(m).toLocaleString('en-IN'));
+    }
+    return formatRs(fallbackAmt);
   }
 
   function formatMonthLabel(ym) {
@@ -527,7 +541,7 @@
       ? DASH_DATA.monthBlockSummary
       : (DASH_DATA.blockSummary || {});
 
-    const allAmt = (onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthTotalDue || 0) : (DASH_DATA.totalDueAmount || 0);
+    const allAmt = roundRs((onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthTotalDue || 0) : (DASH_DATA.totalDueAmount || 0));
     const allCnt = (onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthDueFarmers || 0) : (DASH_DATA.totalDueFarmers || 0);
 
     document.getElementById('blk_amt_ALL').innerText = formatRs(allAmt);
@@ -537,7 +551,7 @@
       const info = bs[b] || { amount: 0, count: 0 };
       const amtEl = document.getElementById('blk_amt_' + b);
       const cntEl = document.getElementById('blk_cnt_' + b);
-      if (amtEl) amtEl.innerText = formatRs(info.amount);
+      if (amtEl) amtEl.innerText = formatRs(roundRs(info.amount));
       if (cntEl) cntEl.innerText = `${info.count} कृषक`;
     });
 
@@ -580,8 +594,8 @@
              (item.vehicleNo && item.vehicleNo.toLowerCase().includes(q));
     });
 
-    if (sortMode === 'amt_desc') list.sort((a, b) => b.amount - a.amount);
-    else if (sortMode === 'amt_asc') list.sort((a, b) => a.amount - b.amount);
+    if (sortMode === 'amt_desc') list.sort((a, b) => roundRs(b.amount) - roundRs(a.amount));
+    else if (sortMode === 'amt_asc') list.sort((a, b) => roundRs(a.amount) - roundRs(b.amount));
     else if (sortMode === 'name_asc') list.sort((a, b) => a.name.localeCompare(b.name, 'hi'));
 
     document.getElementById('filteredCountLbl').innerText = list.length;
@@ -649,7 +663,7 @@
       document.getElementById('l_netAdvance').innerText = formatRs(d.netAdvance);
       document.getElementById('l_workHrs').innerText = d.totalWorkHours || '0:00';
       document.getElementById('l_billAmt').innerText = formatRs(d.totalBillAmount);
-      document.getElementById('l_statusText').innerText = d.sheetStatusText || farmerObj.status || formatRs(farmerObj.amount);
+      document.getElementById('l_statusText').innerText = formatStatusRounded(d.sheetStatusText || farmerObj.status, farmerObj.amount);
 
       const wLogs = Array.isArray(d.workLogs) ? d.workLogs : [];
       document.getElementById('l_workRows').innerHTML = wLogs.length > 0
@@ -702,7 +716,7 @@
     const phoneRaw = String(SELECTED_FARMER.mobile || '').replace(/\D/g, '');
     const waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : '';
 
-    const msg = `*कृषि अभियांत्रिकी विभाग, दंतेवाड़ा*\n*बकाया राशि सूचना*\n--------------------------------\n👤 कृषक: *${SELECTED_FARMER.name}*\n📍 ग्राम: ${SELECTED_FARMER.village || '-'}\n💰 कुल जमा: ${formatRs(d.totalIn || 0)}\n🚜 कुल कार्य बिल: ${formatRs(d.totalBillAmount || 0)}\n📌 बकाया स्थिति: *${SELECTED_FARMER.status || formatRs(SELECTED_FARMER.amount)}*\n--------------------------------\nकृपया बकाया राशि शीघ्र जमा करें।`;
+    const msg = `*कृषि अभियांत्रिकी विभाग, दंतेवाड़ा*\n*बकाया राशि सूचना*\n--------------------------------\n👤 कृषक: *${SELECTED_FARMER.name}*\n📍 ग्राम: ${SELECTED_FARMER.village || '-'}\n💰 कुल जमा: ${formatRs(d.totalIn || 0)}\n🚜 कुल कार्य बिल: ${formatRs(d.totalBillAmount || 0)}\n📌 बकाया स्थिति: *${formatStatusRounded(SELECTED_FARMER.status, SELECTED_FARMER.amount)}*\n--------------------------------\nकृपया बकाया राशि शीघ्र जमा करें।`;
 
     const url = waPhone
       ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
