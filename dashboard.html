@@ -38,9 +38,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
-    .filter-controls select, .filter-controls input {
+    .filter-controls select, .filter-controls input[type="text"] {
       padding: 8px 12px;
       border: 1px solid #94a3b8;
       border-radius: 8px;
@@ -70,12 +70,12 @@
     .btn-blue { background: #1d4ed8; }
     .btn-amber { background: #d97706; }
 
-    /* 4 BLOCKS + OTHER RECOVERY GRID */
+    /* 4 BLOCKS RECOVERY GRID */
     .blocks-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     @media (max-width: 1100px) {
       .blocks-grid { grid-template-columns: repeat(2, 1fr); }
@@ -190,6 +190,16 @@
       border-radius: 5px;
       margin-top: 3px;
     }
+    .act-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-top: 2px;
+    }
 
     /* 360 LEDGER KPIs */
     .ledger-kpis {
@@ -262,50 +272,56 @@
   <div class="filter-bar no-print">
     <div>
       <div style="font-weight:800; font-size:15.5px; color:#064e3b;">📊 कमांड डैशबोर्ड — ब्लॉक-वार वसूली एवं कृषक 360° लेज़र</div>
-      <div style="font-size:11.5px; color:#475569;">ब्लॉक कार्ड पर क्लिक करें → बकाया कृषक चुनें → पूरा लेज़र और गाड़ी विवरण देखें</div>
+      <div style="font-size:11.5px; color:#475569;" id="monthBannerInfo">अवधि: सभी माह — ब्लॉक कार्ड पर क्लिक करें → बकाया कृषक चुनें → पूरा लेज़र देखें</div>
     </div>
 
     <div class="filter-controls">
       <div>
         <label style="font-size:10.5px; font-weight:700; color:#64748b; display:block;">माह फ़िल्टर (Month Wise)</label>
-        <select id="monthFilter" onchange="loadDashboardData()">
+        <select id="monthFilter" onchange="onMonthFilterChange()">
           <option value="ALL">📅 सभी माह (All Months)</option>
         </select>
       </div>
+
+      <label style="margin-top:14px; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; background:#f8fafc; border:1px solid #cbd5e1; padding:7px 11px; border-radius:8px; cursor:pointer;">
+        <input type="checkbox" id="onlyMonthActivityChk" onchange="renderAllDashboardViews()" />
+        <span>सिर्फ़ इस माह की गतिविधि वाले</span>
+      </label>
+
       <button type="button" class="btn btn-dark" style="margin-top:14px;" onclick="loadDashboardData()">🔄 डेटा रिफ्रेश</button>
     </div>
   </div>
 
-  <!-- 2. 4 BLOCKS + OTHER RECOVERY CARDS ("लेना है") -->
+  <!-- 2. 4 BLOCKS RECOVERY CARDS ("लेना है") -->
   <div class="blocks-grid no-print" id="blocksGrid">
-    <div class="block-card active" onclick="selectBlock('ALL')">
+    <div class="block-card active" id="bcard_ALL" onclick="selectBlock('ALL')">
       <div class="block-title"><span>सभी ब्लॉक</span><span class="due-badge">लेना है</span></div>
       <div class="block-amt" id="blk_amt_ALL">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_ALL">0 कृषक</span><span>सक्रिय</span></div>
+      <div class="block-meta"><span id="blk_cnt_ALL">0 कृषक</span><span id="blk_sub_ALL">सक्रिय</span></div>
     </div>
     <div class="block-card" id="bcard_दंतेवाड़ा" onclick="selectBlock('दंतेवाड़ा')">
       <div class="block-title"><span>🚜 दंतेवाड़ा</span><span class="due-badge">लेना है</span></div>
       <div class="block-amt" id="blk_amt_दंतेवाड़ा">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_दंतेवाड़ा">0 कृषक</span><span>क्लिक करें</span></div>
+      <div class="block-meta"><span id="blk_cnt_दंतेवाड़ा">0 कृषक</span><span id="blk_sub_दंतेवाड़ा">क्लिक करें</span></div>
     </div>
     <div class="block-card" id="bcard_गीदम" onclick="selectBlock('गीदम')">
       <div class="block-title"><span>🚜 गीदम</span><span class="due-badge">लेना है</span></div>
       <div class="block-amt" id="blk_amt_गीदम">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_गीदम">0 कृषक</span><span>क्लिक करें</span></div>
+      <div class="block-meta"><span id="blk_cnt_गीदम">0 कृषक</span><span id="blk_sub_गीदम">क्लिक करें</span></div>
     </div>
     <div class="block-card" id="bcard_कटेकल्याण" onclick="selectBlock('कटेकल्याण')">
       <div class="block-title"><span>🚜 कटेकल्याण</span><span class="due-badge">लेना है</span></div>
       <div class="block-amt" id="blk_amt_कटेकल्याण">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_कटेकल्याण">0 कृषक</span><span>क्लिक करें</span></div>
+      <div class="block-meta"><span id="blk_cnt_कटेकल्याण">0 कृषक</span><span id="blk_sub_कटेकल्याण">क्लिक करें</span></div>
     </div>
     <div class="block-card" id="bcard_कुआकोंडा" onclick="selectBlock('कुआकोंडा')">
       <div class="block-title"><span>🚜 कुआकोंडा</span><span class="due-badge">लेना है</span></div>
       <div class="block-amt" id="blk_amt_कुआकोंडा">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_कुआकोंडा">0 कृषक</span><span>क्लिक करें</span></div>
+      <div class="block-meta"><span id="blk_cnt_कुआकोंडा">0 कृषक</span><span id="blk_sub_कुआकोंडा">क्लिक करें</span></div>
     </div>
   </div>
 
-  <!-- Optional secondary row for 'अन्य' (बिना वाहन/अन्य) if any exist -->
+  <!-- Optional secondary strip for 'अन्य' (बिना वाहन/अन्य) if any exist -->
   <div id="otherBlockStrip" style="display:none; margin-bottom:14px;" class="no-print">
     <button type="button" id="bcard_अन्य" onclick="selectBlock('अन्य')" class="btn btn-amber">
       ⏳ अन्य / बिना वाहन (<span id="blk_cnt_अन्य">0</span> कृषक — <span id="blk_amt_अन्य">₹0</span> लेना है)
@@ -457,6 +473,16 @@
     return `${names[parts[1]] || parts[1]} ${parts[0]}`;
   }
 
+  async function onMonthFilterChange() {
+    const ym = document.getElementById('monthFilter').value || 'ALL';
+    if (ym !== 'ALL') {
+      document.getElementById('onlyMonthActivityChk').checked = true;
+    } else {
+      document.getElementById('onlyMonthActivityChk').checked = false;
+    }
+    await loadDashboardData();
+  }
+
   async function loadDashboardData() {
     const ym = document.getElementById('monthFilter').value || 'ALL';
     try {
@@ -474,30 +500,12 @@
 
       DASH_DATA = data;
 
-      // Populate Month Dropdown while preserving selection
       const mSel = document.getElementById('monthFilter');
       const months = Array.isArray(data.availableMonths) ? data.availableMonths : [];
       mSel.innerHTML = `<option value="ALL">📅 सभी माह (All Months)</option>` +
         months.map(m => `<option value="${m}" ${m === ym ? 'selected' : ''}>${formatMonthLabel(m)} (${m})</option>`).join('');
 
-      // Update Block Cards
-      const bs = data.blockSummary || {};
-      document.getElementById('blk_amt_ALL').innerText = formatRs(data.totalDueAmount || 0);
-      document.getElementById('blk_cnt_ALL').innerText = `${data.totalDueFarmers || 0} कृषक`;
-
-      ["दंतेवाड़ा", "गीदम", "कटेकल्याण", "कुआकोंडा", "अन्य"].forEach(b => {
-        const info = bs[b] || { amount: 0, count: 0 };
-        const amtEl = document.getElementById('blk_amt_' + b);
-        const cntEl = document.getElementById('blk_cnt_' + b);
-        if (amtEl) amtEl.innerText = formatRs(info.amount);
-        if (cntEl) cntEl.innerText = `${info.count} कृषक`;
-      });
-
-      const otherInfo = bs['अन्य'] || { amount: 0, count: 0 };
-      document.getElementById('otherBlockStrip').style.display = otherInfo.count > 0 ? 'block' : 'none';
-
-      renderFarmersList();
-      renderBottomSummaries();
+      renderAllDashboardViews();
 
       if (SELECTED_FARMER) {
         await openFarmerLedger(SELECTED_FARMER);
@@ -507,11 +515,44 @@
     }
   }
 
+  function renderAllDashboardViews() {
+    if (!DASH_DATA) return;
+    const ym = document.getElementById('monthFilter').value || 'ALL';
+    const onlyMonthAct = document.getElementById('onlyMonthActivityChk').checked;
+
+    document.getElementById('monthBannerInfo').innerText =
+      `अवधि: ${formatMonthLabel(ym)}${onlyMonthAct && ym !== 'ALL' ? ' (सिर्फ़ इस माह की गतिविधि वाले कृषक)' : ''} — ब्लॉक कार्ड पर क्लिक करें → बकाया कृषक चुनें → पूरा लेज़र देखें`;
+
+    const bs = (onlyMonthAct && ym !== 'ALL' && DASH_DATA.monthBlockSummary)
+      ? DASH_DATA.monthBlockSummary
+      : (DASH_DATA.blockSummary || {});
+
+    const allAmt = (onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthTotalDue || 0) : (DASH_DATA.totalDueAmount || 0);
+    const allCnt = (onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthDueFarmers || 0) : (DASH_DATA.totalDueFarmers || 0);
+
+    document.getElementById('blk_amt_ALL').innerText = formatRs(allAmt);
+    document.getElementById('blk_cnt_ALL').innerText = `${allCnt} कृषक`;
+
+    ["दंतेवाड़ा", "गीदम", "कटेकल्याण", "कुआकोंडा", "अन्य"].forEach(b => {
+      const info = bs[b] || { amount: 0, count: 0 };
+      const amtEl = document.getElementById('blk_amt_' + b);
+      const cntEl = document.getElementById('blk_cnt_' + b);
+      if (amtEl) amtEl.innerText = formatRs(info.amount);
+      if (cntEl) cntEl.innerText = `${info.count} कृषक`;
+    });
+
+    const otherInfo = bs['अन्य'] || { amount: 0, count: 0 };
+    document.getElementById('otherBlockStrip').style.display = otherInfo.count > 0 ? 'block' : 'none';
+
+    renderFarmersList();
+    renderBottomSummaries();
+  }
+
   function selectBlock(blk) {
     SELECTED_BLOCK = blk;
     document.querySelectorAll('.block-card').forEach(c => c.classList.remove('active'));
     if (blk === 'ALL') {
-      document.querySelector('.blocks-grid .block-card').classList.add('active');
+      document.getElementById('bcard_ALL').classList.add('active');
       document.getElementById('activeBlockTitle').innerText = 'सभी ब्लॉक';
     } else {
       const card = document.getElementById('bcard_' + blk);
@@ -525,11 +566,14 @@
     const box = document.getElementById('farmersListBox');
     if (!DASH_DATA || !Array.isArray(DASH_DATA.dueList)) return;
 
+    const ym = document.getElementById('monthFilter').value || 'ALL';
+    const onlyMonthAct = document.getElementById('onlyMonthActivityChk').checked;
     const q = (document.getElementById('farmerSearchInput').value || '').toLowerCase().trim();
     const sortMode = document.getElementById('sortFarmers').value;
 
     let list = DASH_DATA.dueList.filter(item => {
       if (SELECTED_BLOCK !== 'ALL' && item.block !== SELECTED_BLOCK) return false;
+      if (onlyMonthAct && ym !== 'ALL' && !item.hasMonthActivity) return false;
       if (!q) return true;
       return (item.name && item.name.toLowerCase().includes(q)) ||
              (item.village && item.village.toLowerCase().includes(q)) ||
@@ -543,18 +587,22 @@
     document.getElementById('filteredCountLbl').innerText = list.length;
 
     if (list.length === 0) {
-      box.innerHTML = '<div style="padding:24px; text-align:center; color:#64748b;">इस फ़िल्टर में कोई बकायादार कृषक नहीं मिला।</div>';
+      box.innerHTML = '<div style="padding:24px; text-align:center; color:#64748b;">इस माह/फ़िल्टर में कोई बकायादार कृषक नहीं मिला।</div>';
       return;
     }
 
     box.innerHTML = list.map((f, idx) => {
       const isSel = SELECTED_FARMER && SELECTED_FARMER.name === f.name;
+      const actBadge = f.monthActivityType
+        ? `<span class="act-pill">${formatMonthLabel(ym)}: ${f.monthActivityType}</span>`
+        : '';
       return `
         <div class="farmer-item ${isSel ? 'selected' : ''}" onclick='handleFarmerClick(${idx})'>
           <div>
             <div style="font-weight:800; font-size:13px; color:#0f172a;">👤 ${f.name}</div>
             <div style="font-size:11px; color:#475569;">📍 ${f.village || '-'} | 📱 ${f.mobile || '-'}</div>
             <span class="src-tag">ब्लॉक: <b>${f.block}</b> (${f.blockSource})</span>
+            ${actBadge}
           </div>
           <div style="text-align:right;">
             <div style="font-weight:800; font-size:14px; color:#b91c1c;">${formatRs(f.amount)}</div>
@@ -635,16 +683,17 @@
 
   function renderBottomSummaries() {
     if (!DASH_DATA) return;
+    const ym = document.getElementById('monthFilter').value || 'ALL';
     const vehs = Array.isArray(DASH_DATA.vehicles) ? DASH_DATA.vehicles : [];
     const ops = Array.isArray(DASH_DATA.operators) ? DASH_DATA.operators : [];
 
     document.getElementById('vehSummaryBox').innerHTML = vehs.length > 0
-      ? vehs.map(v => `<span style="background:#f1f5f9; border:1px solid #cbd5e1; padding:5px 9px; border-radius:8px;"><b>${v.vahanNo}</b>: ${v.formattedHours}</span>`).join('')
-      : '<span style="color:#64748b;">कोई कार्य घंटे दर्ज नहीं</span>';
+      ? vehs.map(v => `<span style="background:#f1f5f9; border:1px solid #cbd5e1; padding:5px 9px; border-radius:8px;"><b>${v.vahanNo}</b> (${formatMonthLabel(ym)}): ${v.formattedHours}</span>`).join('')
+      : `<span style="color:#64748b;">${formatMonthLabel(ym)} में कोई कार्य घंटे दर्ज नहीं</span>`;
 
     document.getElementById('opSummaryBox').innerHTML = ops.length > 0
-      ? ops.map(o => `<span style="background:#ecfdf5; border:1px solid #a7f3d0; padding:5px 9px; border-radius:8px;"><b>${o.name}</b>: ${o.formattedHours}</span>`).join('')
-      : '<span style="color:#64748b;">कोई ऑपरेटर डेटा नहीं</span>';
+      ? ops.map(o => `<span style="background:#ecfdf5; border:1px solid #a7f3d0; padding:5px 9px; border-radius:8px;"><b>${o.name}</b> (${formatMonthLabel(ym)}): ${o.formattedHours}</span>`).join('')
+      : `<span style="color:#64748b;">${formatMonthLabel(ym)} में कोई ऑपरेटर डेटा नहीं</span>`;
   }
 
   function sendFarmerWhatsAppReminder() {
