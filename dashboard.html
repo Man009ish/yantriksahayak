@@ -353,26 +353,30 @@
       </div>
 
       <div class="ledger-kpis">
-        <div class="l-kpi">
-          <div class="l-kpi-lbl">कुल जमा (Payment In + पैसा जमा)</div>
+        <div class="l-kpi" style="background:#ecfdf5; border-color:#a7f3d0;">
+          <div class="l-kpi-lbl" style="color:#065f46;">कुल जमा किया (Total Jama)</div>
           <div class="l-kpi-val" id="l_totalIn" style="color:#047857;">₹0</div>
           <div class="l-kpi-sub" id="l_jamaMatchNote"></div>
         </div>
+        <div class="l-kpi" style="background:#fef2f2; border-color:#fecaca;">
+          <div class="l-kpi-lbl" style="color:#991b1b;">लेना है (शेष बकाया)</div>
+          <div class="l-kpi-val" id="l_balanceVal" style="color:#dc2626;">₹0</div>
+        </div>
         <div class="l-kpi">
-          <div class="l-kpi-lbl">कुल वापसी (Payment Out)</div>
-          <div class="l-kpi-val" id="l_totalOut" style="color:#b45309;">₹0</div>
+          <div class="l-kpi-lbl">कुल कार्य बिल राशि (master)</div>
+          <div class="l-kpi-val" id="l_billAmt" style="color:#1d4ed8;">₹0</div>
         </div>
         <div class="l-kpi">
           <div class="l-kpi-lbl">कुल ट्रैक्टर कार्य घंटे</div>
           <div class="l-kpi-val" id="l_workHrs" style="color:#0f172a;">0:00</div>
         </div>
         <div class="l-kpi">
-          <div class="l-kpi-lbl">कुल कार्य बिल राशि (master)</div>
-          <div class="l-kpi-val" id="l_billAmt" style="color:#1d4ed8;">₹0</div>
+          <div class="l-kpi-lbl">कुल वापसी (Payment Out)</div>
+          <div class="l-kpi-val" id="l_totalOut" style="color:#b45309;">₹0</div>
         </div>
-        <div class="l-kpi" style="grid-column: span 2; background:#fef2f2; border-color:#fecaca;">
-          <div class="l-kpi-lbl" style="color:#991b1b;">शेष देय / अंतर (बिल − जमा)</div>
-          <div class="l-kpi-val" id="l_balanceVal" style="color:#dc2626;">₹0</div>
+        <div class="l-kpi">
+          <div class="l-kpi-lbl">कुल परिवहन घंटे</div>
+          <div class="l-kpi-val" id="l_travelHrs" style="color:#0284c7;">0:00</div>
         </div>
       </div>
 
@@ -637,17 +641,18 @@
 
       CURRENT_LEDGER = d;
 
-      const tIn = roundRs(d.totalIn || 0);
+      const tJama = roundRs(d.totalJamaAmount !== undefined ? d.totalJamaAmount : Math.max(0, (d.totalIn || 0) - (d.totalOut || 0)));
       const tOut = roundRs(d.totalOut || 0);
       const tBill = roundRs(d.totalBillAmount || 0);
-      const bal = roundRs(d.balance !== undefined ? d.balance : (tBill - Math.max(0, tIn - tOut)));
+      const lenaHai = roundRs(d.netLenaHai !== undefined ? d.netLenaHai : (tBill - tJama));
 
-      document.getElementById('l_totalIn').innerText = formatRs(tIn);
+      document.getElementById('l_totalIn').innerText = formatRs(tJama);
       document.getElementById('l_jamaMatchNote').innerText = d.jamaMatchStatus || '';
-      document.getElementById('l_totalOut').innerText = formatRs(tOut);
-      document.getElementById('l_workHrs').innerText = d.totalWorkHours || '0:00';
+      document.getElementById('l_balanceVal').innerText = lenaHai >= 0 ? `${formatRs(lenaHai)} लेना है` : `${formatRs(Math.abs(lenaHai))} अधिक जमा`;
       document.getElementById('l_billAmt').innerText = formatRs(tBill);
-      document.getElementById('l_balanceVal').innerText = bal >= 0 ? `${formatRs(bal)} लेना है` : `${formatRs(Math.abs(bal))} अधिक जमा / वापसी`;
+      document.getElementById('l_workHrs').innerText = d.totalWorkHours || '0:00';
+      document.getElementById('l_totalOut').innerText = formatRs(tOut);
+      document.getElementById('l_travelHrs').innerText = d.totalTravelHours || '0:00';
 
       const wLogs = Array.isArray(d.workLogs) ? d.workLogs : [];
       document.getElementById('l_workRows').innerHTML = wLogs.length > 0
@@ -700,10 +705,10 @@
     const phoneRaw = String(SELECTED_FARMER.mobile || '').replace(/\D/g, '');
     const waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : '';
     const billAmt = roundRs(d.totalBillAmount || 0);
-    const inAmt = roundRs(d.totalIn || 0);
-    const bal = roundRs(d.balance !== undefined ? d.balance : (billAmt - inAmt));
+    const jamaAmt = roundRs(d.totalJamaAmount !== undefined ? d.totalJamaAmount : Math.max(0, (d.totalIn || 0) - (d.totalOut || 0)));
+    const lenaHai = roundRs(d.netLenaHai !== undefined ? d.netLenaHai : (billAmt - jamaAmt));
 
-    const msg = `*कृषि अभियांत्रिकी विभाग, दंतेवाड़ा*\n*कार्य बिल एवं जमा विवरण*\n--------------------------------\n👤 कृषक: *${SELECTED_FARMER.name}*\n📍 ग्राम: ${SELECTED_FARMER.village || '-'}\n🚜 कुल कार्य बिल: ${formatRs(billAmt)}\n💰 कुल जमा: ${formatRs(inAmt)}\n📌 शेष स्थिति: *${bal >= 0 ? formatRs(bal) + ' लेना है' : formatRs(Math.abs(bal)) + ' अधिक जमा'}*\n--------------------------------\nकृपया बकाया राशि शीघ्र जमा करें।`;
+    const msg = `*कृषि अभियांत्रिकी विभाग, दंतेवाड़ा*\n*कार्य बिल एवं जमा विवरण*\n--------------------------------\n👤 कृषक: *${SELECTED_FARMER.name}*\n📍 ग्राम: ${SELECTED_FARMER.village || '-'}\n🚜 कुल कार्य बिल: ${formatRs(billAmt)}\n💰 कुल जमा किया: ${formatRs(jamaAmt)}\n📌 लेना है: *${lenaHai >= 0 ? formatRs(lenaHai) : '₹0 (अधिक जमा: ' + formatRs(Math.abs(lenaHai)) + ')'}*\n--------------------------------\nकृपया बकाया राशि शीघ्र जमा करें।`;
 
     const url = waPhone
       ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
