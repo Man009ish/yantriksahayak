@@ -70,7 +70,7 @@
     .btn-blue { background: #1d4ed8; }
     .btn-amber { background: #d97706; }
 
-    /* 4 BLOCKS WORK BILL + ADVANCE GRID */
+    /* 4 BLOCKS CARDS: MAIN WORK BILL + SMALL ADVANCE LINE */
     .blocks-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -205,6 +205,7 @@
     }
     .l-kpi-lbl { font-size: 11px; color: #475569; font-weight: 700; }
     .l-kpi-val { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+    .l-kpi-sub { font-size: 10.5px; color: #047857; font-weight: 700; margin-top: 3px; }
 
     /* TABLES */
     .table-wrap { overflow-x: auto; margin-top: 8px; }
@@ -353,8 +354,9 @@
 
       <div class="ledger-kpis">
         <div class="l-kpi">
-          <div class="l-kpi-lbl">कुल जमा (Payment In)</div>
+          <div class="l-kpi-lbl">कुल जमा (Payment In + पैसा जमा)</div>
           <div class="l-kpi-val" id="l_totalIn" style="color:#047857;">₹0</div>
+          <div class="l-kpi-sub" id="l_jamaMatchNote"></div>
         </div>
         <div class="l-kpi">
           <div class="l-kpi-lbl">कुल वापसी (Payment Out)</div>
@@ -365,7 +367,7 @@
           <div class="l-kpi-val" id="l_workHrs" style="color:#0f172a;">0:00</div>
         </div>
         <div class="l-kpi">
-          <div class="l-kpi-lbl">कुल कार्य बिल राशि</div>
+          <div class="l-kpi-lbl">कुल कार्य बिल राशि (master)</div>
           <div class="l-kpi-val" id="l_billAmt" style="color:#1d4ed8;">₹0</div>
         </div>
         <div class="l-kpi" style="grid-column: span 2; background:#fef2f2; border-color:#fecaca;">
@@ -375,7 +377,7 @@
       </div>
 
       <!-- TRACTOR WORK RUNS TABLE -->
-      <div style="font-weight:800; font-size:13px; color:#1e293b; margin-top:10px;">🚜 ट्रैक्टर कार्य व परिवहन विवरण (Tractor Work Runs)</div>
+      <div style="font-weight:800; font-size:13px; color:#1e293b; margin-top:10px;">🚜 ट्रैक्टर कार्य व परिवहन विवरण (master शीट)</div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -395,13 +397,13 @@
         </table>
       </div>
 
-      <!-- PAYMENT IN / OUT TRANSACTIONS TABLE -->
-      <div style="font-weight:800; font-size:13px; color:#1e293b; margin-top:14px;">💰 जमा / वापसी लेनदेन (Payment In / Out)</div>
+      <!-- PAYMENT IN / OUT & PAISA JAMA TRANSACTIONS TABLE -->
+      <div style="font-weight:800; font-size:13px; color:#1e293b; margin-top:14px;">💰 जमा / वापसी व पैसा जमा विवरण (Payment In / Out + पैसा जमा)</div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>रसीद / वाउचर</th>
+              <th>रसीद / स्रोत</th>
               <th>प्रकार</th>
               <th>दिनांक</th>
               <th>राशि</th>
@@ -442,7 +444,7 @@
 
   // 0.50 पैसे या उससे अधिक को अगले पूरे रुपये में राउंड ऑफ करें
   function roundRs(n) {
-    const num = Number(n);
+    const num = Number(String(n ?? 0).replace(/,/g, ''));
     if (!isFinite(num)) return 0;
     return num >= 0 ? Math.floor(num + 0.5) : Math.ceil(num - 0.5);
   }
@@ -641,6 +643,7 @@
       const bal = roundRs(d.balance !== undefined ? d.balance : (tBill - Math.max(0, tIn - tOut)));
 
       document.getElementById('l_totalIn').innerText = formatRs(tIn);
+      document.getElementById('l_jamaMatchNote').innerText = d.jamaMatchStatus || '';
       document.getElementById('l_totalOut').innerText = formatRs(tOut);
       document.getElementById('l_workHrs').innerText = d.totalWorkHours || '0:00';
       document.getElementById('l_billAmt').innerText = formatRs(tBill);
