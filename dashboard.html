@@ -70,7 +70,7 @@
     .btn-blue { background: #1d4ed8; }
     .btn-amber { background: #d97706; }
 
-    /* 4 BLOCKS RECOVERY GRID */
+    /* 4 BLOCKS WORK BILL + ADVANCE GRID */
     .blocks-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -113,30 +113,16 @@
     .block-amt {
       font-size: 20px;
       font-weight: 800;
-      color: #b91c1c;
+      color: #0f172a;
       margin: 6px 0 4px 0;
     }
     .block-card.active .block-amt { color: #fde68a; }
-    .block-meta {
+    .block-sub {
       font-size: 11.5px;
+      font-weight: 600;
       color: #475569;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
-    .block-card.active .block-meta { color: #d1fae5; }
-    .due-badge {
-      background: #fee2e2;
-      color: #b91c1c;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .block-card.active .due-badge {
-      background: #fbbf24;
-      color: #064e3b;
-    }
+    .block-card.active .block-sub { color: #d1fae5; }
 
     /* MAIN SPLIT WORKSPACE */
     .main-split {
@@ -271,8 +257,8 @@
   <!-- 1. TOP MONTH FILTER & COMMAND BAR -->
   <div class="filter-bar no-print">
     <div>
-      <div style="font-weight:800; font-size:15.5px; color:#064e3b;">📊 कमांड डैशबोर्ड — ब्लॉक-वार वसूली एवं कृषक 360° लेज़र</div>
-      <div style="font-size:11.5px; color:#475569;" id="monthBannerInfo">अवधि: सभी माह — ब्लॉक कार्ड पर क्लिक करें → बकाया कृषक चुनें → पूरा लेज़र देखें</div>
+      <div style="font-weight:800; font-size:15.5px; color:#064e3b;">📊 कमांड डैशबोर्ड — ब्लॉक-वार कार्य विवरण एवं कृषक 360° लेज़र</div>
+      <div style="font-size:11.5px; color:#475569;" id="monthBannerInfo">अवधि: सभी माह — ब्लॉक कार्ड पर क्लिक करें → कृषक चुनें → पूरा विवरण देखें</div>
     </div>
 
     <div class="filter-controls">
@@ -292,53 +278,53 @@
     </div>
   </div>
 
-  <!-- 2. 4 BLOCKS RECOVERY CARDS ("लेना है") -->
+  <!-- 2. 4 BLOCKS CARDS: MAIN WORK BILL + SMALL ADVANCE LINE -->
   <div class="blocks-grid no-print" id="blocksGrid">
     <div class="block-card active" id="bcard_ALL" onclick="selectBlock('ALL')">
-      <div class="block-title"><span>सभी ब्लॉक</span><span class="due-badge">लेना है</span></div>
-      <div class="block-amt" id="blk_amt_ALL">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_ALL">0 कृषक</span><span id="blk_sub_ALL">सक्रिय</span></div>
+      <div class="block-title"><span>सभी ब्लॉक</span></div>
+      <div class="block-amt" id="blk_amt_ALL">₹0 कार्य बिल</div>
+      <div class="block-sub" id="blk_sub_ALL">जमा: ₹0 | 0 कृषक</div>
     </div>
     <div class="block-card" id="bcard_दंतेवाड़ा" onclick="selectBlock('दंतेवाड़ा')">
-      <div class="block-title"><span>🚜 दंतेवाड़ा</span><span class="due-badge">लेना है</span></div>
-      <div class="block-amt" id="blk_amt_दंतेवाड़ा">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_दंतेवाड़ा">0 कृषक</span><span id="blk_sub_दंतेवाड़ा">क्लिक करें</span></div>
+      <div class="block-title"><span>🚜 दंतेवाड़ा</span></div>
+      <div class="block-amt" id="blk_amt_दंतेवाड़ा">₹0 कार्य बिल</div>
+      <div class="block-sub" id="blk_sub_दंतेवाड़ा">जमा: ₹0 | 0 कृषक</div>
     </div>
     <div class="block-card" id="bcard_गीदम" onclick="selectBlock('गीदम')">
-      <div class="block-title"><span>🚜 गीदम</span><span class="due-badge">लेना है</span></div>
-      <div class="block-amt" id="blk_amt_गीदम">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_गीदम">0 कृषक</span><span id="blk_sub_गीदम">क्लिक करें</span></div>
+      <div class="block-title"><span>🚜 गीदम</span></div>
+      <div class="block-amt" id="blk_amt_गीदम">₹0 कार्य बिल</div>
+      <div class="block-sub" id="blk_sub_गीदम">जमा: ₹0 | 0 कृषक</div>
     </div>
     <div class="block-card" id="bcard_कटेकल्याण" onclick="selectBlock('कटेकल्याण')">
-      <div class="block-title"><span>🚜 कटेकल्याण</span><span class="due-badge">लेना है</span></div>
-      <div class="block-amt" id="blk_amt_कटेकल्याण">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_कटेकल्याण">0 कृषक</span><span id="blk_sub_कटेकल्याण">क्लिक करें</span></div>
+      <div class="block-title"><span>🚜 कटेकल्याण</span></div>
+      <div class="block-amt" id="blk_amt_कटेकल्याण">₹0 कार्य बिल</div>
+      <div class="block-sub" id="blk_sub_कटेकल्याण">जमा: ₹0 | 0 कृषक</div>
     </div>
     <div class="block-card" id="bcard_कुआकोंडा" onclick="selectBlock('कुआकोंडा')">
-      <div class="block-title"><span>🚜 कुआकोंडा</span><span class="due-badge">लेना है</span></div>
-      <div class="block-amt" id="blk_amt_कुआकोंडा">₹0</div>
-      <div class="block-meta"><span id="blk_cnt_कुआकोंडा">0 कृषक</span><span id="blk_sub_कुआकोंडा">क्लिक करें</span></div>
+      <div class="block-title"><span>🚜 कुआकोंडा</span></div>
+      <div class="block-amt" id="blk_amt_कुआकोंडा">₹0 कार्य बिल</div>
+      <div class="block-sub" id="blk_sub_कुआकोंडा">जमा: ₹0 | 0 कृषक</div>
     </div>
   </div>
 
   <!-- Optional secondary strip for 'अन्य' (बिना वाहन/अन्य) if any exist -->
   <div id="otherBlockStrip" style="display:none; margin-bottom:14px;" class="no-print">
     <button type="button" id="bcard_अन्य" onclick="selectBlock('अन्य')" class="btn btn-amber">
-      ⏳ अन्य / बिना वाहन (<span id="blk_cnt_अन्य">0</span> कृषक — <span id="blk_amt_अन्य">₹0</span> लेना है)
+      ⏳ अन्य / बिना वाहन: <span id="blk_amt_अन्य">₹0</span> (<span id="blk_sub_अन्य">जमा: ₹0 | 0 कृषक</span>)
     </button>
   </div>
 
-  <!-- 3. SPLIT WORKSPACE: LEFT DUE FARMERS LIST | RIGHT 360° FARMER LEDGER -->
+  <!-- 3. SPLIT WORKSPACE: LEFT FARMERS LIST | RIGHT 360° FARMER LEDGER -->
   <div class="main-split">
     <!-- LEFT PANEL -->
     <div class="card no-print">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="font-weight:800; font-size:14px; color:#0f172a;">
-          📋 <span id="activeBlockTitle">सभी ब्लॉक</span> — बकाया कृषक (<span id="filteredCountLbl">0</span>)
+          📋 <span id="activeBlockTitle">सभी ब्लॉक</span> — कृषक सूची (<span id="filteredCountLbl">0</span>)
         </div>
         <select id="sortFarmers" onchange="renderFarmersList()" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:11.5px; font-weight:700;">
-          <option value="amt_desc">राशि: अधिक से कम</option>
-          <option value="amt_asc">राशि: कम से अधिक</option>
+          <option value="amt_desc">बिल: अधिक से कम</option>
+          <option value="amt_asc">बिल: कम से अधिक</option>
           <option value="name_asc">नाम: अ से ज्ञ</option>
         </select>
       </div>
@@ -375,10 +361,6 @@
           <div class="l-kpi-val" id="l_totalOut" style="color:#b45309;">₹0</div>
         </div>
         <div class="l-kpi">
-          <div class="l-kpi-lbl">शुद्ध अग्रिम (Net Advance)</div>
-          <div class="l-kpi-val" id="l_netAdvance" style="color:#1e40af;">₹0</div>
-        </div>
-        <div class="l-kpi">
           <div class="l-kpi-lbl">कुल ट्रैक्टर कार्य घंटे</div>
           <div class="l-kpi-val" id="l_workHrs" style="color:#0f172a;">0:00</div>
         </div>
@@ -386,14 +368,14 @@
           <div class="l-kpi-lbl">कुल कार्य बिल राशि</div>
           <div class="l-kpi-val" id="l_billAmt" style="color:#1d4ed8;">₹0</div>
         </div>
-        <div class="l-kpi" style="background:#fef2f2; border-color:#fecaca;">
-          <div class="l-kpi-lbl" style="color:#991b1b;">बकाया स्थिति</div>
-          <div class="l-kpi-val" id="l_statusText" style="color:#dc2626;">-</div>
+        <div class="l-kpi" style="grid-column: span 2; background:#fef2f2; border-color:#fecaca;">
+          <div class="l-kpi-lbl" style="color:#991b1b;">शेष देय / अंतर (बिल − जमा)</div>
+          <div class="l-kpi-val" id="l_balanceVal" style="color:#dc2626;">₹0</div>
         </div>
       </div>
 
       <!-- TRACTOR WORK RUNS TABLE -->
-      <div style="font-weight:800; font-size:13px; color:#1e293b; margin-top:10px;">🚜 चली हुई गाड़ियों व कार्य का विवरण (Tractor Work Runs)</div>
+      <div style="font-weight:800; font-size:13px; color:#1e293b; margin-top:10px;">🚜 ट्रैक्टर कार्य व परिवहन विवरण (Tractor Work Runs)</div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -469,13 +451,6 @@
     return '₹' + roundRs(n).toLocaleString('en-IN');
   }
 
-  function formatStatusRounded(statusStr, fallbackAmt) {
-    if (statusStr) {
-      return String(statusStr).replace(/([0-9]+(?:\.[0-9]+)?)/g, (m) => roundRs(m).toLocaleString('en-IN'));
-    }
-    return formatRs(fallbackAmt);
-  }
-
   function formatMonthLabel(ym) {
     if (!ym || ym === 'ALL') return 'सभी माह';
     const parts = ym.split('-');
@@ -489,11 +464,7 @@
 
   async function onMonthFilterChange() {
     const ym = document.getElementById('monthFilter').value || 'ALL';
-    if (ym !== 'ALL') {
-      document.getElementById('onlyMonthActivityChk').checked = true;
-    } else {
-      document.getElementById('onlyMonthActivityChk').checked = false;
-    }
+    document.getElementById('onlyMonthActivityChk').checked = (ym !== 'ALL');
     await loadDashboardData();
   }
 
@@ -535,27 +506,28 @@
     const onlyMonthAct = document.getElementById('onlyMonthActivityChk').checked;
 
     document.getElementById('monthBannerInfo').innerText =
-      `अवधि: ${formatMonthLabel(ym)}${onlyMonthAct && ym !== 'ALL' ? ' (सिर्फ़ इस माह की गतिविधि वाले कृषक)' : ''} — ब्लॉक कार्ड पर क्लिक करें → बकाया कृषक चुनें → पूरा लेज़र देखें`;
+      `अवधि: ${formatMonthLabel(ym)}${onlyMonthAct && ym !== 'ALL' ? ' (सिर्फ़ इस माह की गतिविधि वाले कृषक)' : ''} — ब्लॉक कार्ड पर क्लिक करें → कृषक चुनें → पूरा विवरण देखें`;
 
     const bs = (onlyMonthAct && ym !== 'ALL' && DASH_DATA.monthBlockSummary)
       ? DASH_DATA.monthBlockSummary
       : (DASH_DATA.blockSummary || {});
 
-    const allAmt = roundRs((onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthTotalDue || 0) : (DASH_DATA.totalDueAmount || 0));
+    const allBill = roundRs((onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthTotalDue || 0) : (DASH_DATA.totalDueAmount || 0));
+    const allAdv = roundRs((onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthAdvanceAmount || 0) : (DASH_DATA.totalAdvanceAmount || 0));
     const allCnt = (onlyMonthAct && ym !== 'ALL') ? (DASH_DATA.monthDueFarmers || 0) : (DASH_DATA.totalDueFarmers || 0);
 
-    document.getElementById('blk_amt_ALL').innerText = formatRs(allAmt);
-    document.getElementById('blk_cnt_ALL').innerText = `${allCnt} कृषक`;
+    document.getElementById('blk_amt_ALL').innerText = `${formatRs(allBill)} कार्य बिल`;
+    document.getElementById('blk_sub_ALL').innerText = `जमा: ${formatRs(allAdv)} | ${allCnt} कृषक`;
 
     ["दंतेवाड़ा", "गीदम", "कटेकल्याण", "कुआकोंडा", "अन्य"].forEach(b => {
-      const info = bs[b] || { amount: 0, count: 0 };
+      const info = bs[b] || { workBill: 0, advance: 0, count: 0 };
       const amtEl = document.getElementById('blk_amt_' + b);
-      const cntEl = document.getElementById('blk_cnt_' + b);
-      if (amtEl) amtEl.innerText = formatRs(roundRs(info.amount));
-      if (cntEl) cntEl.innerText = `${info.count} कृषक`;
+      const subEl = document.getElementById('blk_sub_' + b);
+      if (amtEl) amtEl.innerText = `${formatRs(roundRs(info.workBill))} कार्य बिल`;
+      if (subEl) subEl.innerText = `जमा: ${formatRs(roundRs(info.advance))} | ${info.count} कृषक`;
     });
 
-    const otherInfo = bs['अन्य'] || { amount: 0, count: 0 };
+    const otherInfo = bs['अन्य'] || { workBill: 0, advance: 0, count: 0 };
     document.getElementById('otherBlockStrip').style.display = otherInfo.count > 0 ? 'block' : 'none';
 
     renderFarmersList();
@@ -585,6 +557,9 @@
     const q = (document.getElementById('farmerSearchInput').value || '').toLowerCase().trim();
     const sortMode = document.getElementById('sortFarmers').value;
 
+    const getFarmerBill = (f) => roundRs((ym !== 'ALL') ? (f.monthWorkBill ?? f.amount ?? 0) : (f.workBill ?? f.amount ?? 0));
+    const getFarmerAdv = (f) => roundRs((ym !== 'ALL') ? (f.monthAdvance ?? f.advance ?? 0) : (f.advance ?? 0));
+
     let list = DASH_DATA.dueList.filter(item => {
       if (SELECTED_BLOCK !== 'ALL' && item.block !== SELECTED_BLOCK) return false;
       if (onlyMonthAct && ym !== 'ALL' && !item.hasMonthActivity) return false;
@@ -594,19 +569,21 @@
              (item.vehicleNo && item.vehicleNo.toLowerCase().includes(q));
     });
 
-    if (sortMode === 'amt_desc') list.sort((a, b) => roundRs(b.amount) - roundRs(a.amount));
-    else if (sortMode === 'amt_asc') list.sort((a, b) => roundRs(a.amount) - roundRs(b.amount));
+    if (sortMode === 'amt_desc') list.sort((a, b) => getFarmerBill(b) - getFarmerBill(a));
+    else if (sortMode === 'amt_asc') list.sort((a, b) => getFarmerBill(a) - getFarmerBill(b));
     else if (sortMode === 'name_asc') list.sort((a, b) => a.name.localeCompare(b.name, 'hi'));
 
     document.getElementById('filteredCountLbl').innerText = list.length;
 
     if (list.length === 0) {
-      box.innerHTML = '<div style="padding:24px; text-align:center; color:#64748b;">इस माह/फ़िल्टर में कोई बकायादार कृषक नहीं मिला।</div>';
+      box.innerHTML = '<div style="padding:24px; text-align:center; color:#64748b;">इस माह/फ़िल्टर में कोई कृषक नहीं मिला।</div>';
       return;
     }
 
     box.innerHTML = list.map((f, idx) => {
       const isSel = SELECTED_FARMER && SELECTED_FARMER.name === f.name;
+      const billVal = getFarmerBill(f);
+      const advVal = getFarmerAdv(f);
       const actBadge = f.monthActivityType
         ? `<span class="act-pill">${formatMonthLabel(ym)}: ${f.monthActivityType}</span>`
         : '';
@@ -619,8 +596,8 @@
             ${actBadge}
           </div>
           <div style="text-align:right;">
-            <div style="font-weight:800; font-size:14px; color:#b91c1c;">${formatRs(f.amount)}</div>
-            <div style="font-size:10px; color:#dc2626; font-weight:700;">लेना है</div>
+            <div style="font-weight:800; font-size:14px; color:#1d4ed8;">${formatRs(billVal)}</div>
+            <div style="font-size:10.5px; color:#047857; font-weight:700;">जमा: ${formatRs(advVal)}</div>
           </div>
         </div>
       `;
@@ -658,12 +635,16 @@
 
       CURRENT_LEDGER = d;
 
-      document.getElementById('l_totalIn').innerText = formatRs(d.totalIn);
-      document.getElementById('l_totalOut').innerText = formatRs(d.totalOut);
-      document.getElementById('l_netAdvance').innerText = formatRs(d.netAdvance);
+      const tIn = roundRs(d.totalIn || 0);
+      const tOut = roundRs(d.totalOut || 0);
+      const tBill = roundRs(d.totalBillAmount || 0);
+      const bal = roundRs(d.balance !== undefined ? d.balance : (tBill - Math.max(0, tIn - tOut)));
+
+      document.getElementById('l_totalIn').innerText = formatRs(tIn);
+      document.getElementById('l_totalOut').innerText = formatRs(tOut);
       document.getElementById('l_workHrs').innerText = d.totalWorkHours || '0:00';
-      document.getElementById('l_billAmt').innerText = formatRs(d.totalBillAmount);
-      document.getElementById('l_statusText').innerText = formatStatusRounded(d.sheetStatusText || farmerObj.status, farmerObj.amount);
+      document.getElementById('l_billAmt').innerText = formatRs(tBill);
+      document.getElementById('l_balanceVal').innerText = bal >= 0 ? `${formatRs(bal)} लेना है` : `${formatRs(Math.abs(bal))} अधिक जमा / वापसी`;
 
       const wLogs = Array.isArray(d.workLogs) ? d.workLogs : [];
       document.getElementById('l_workRows').innerHTML = wLogs.length > 0
@@ -715,8 +696,11 @@
     const d = CURRENT_LEDGER || {};
     const phoneRaw = String(SELECTED_FARMER.mobile || '').replace(/\D/g, '');
     const waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : '';
+    const billAmt = roundRs(d.totalBillAmount || 0);
+    const inAmt = roundRs(d.totalIn || 0);
+    const bal = roundRs(d.balance !== undefined ? d.balance : (billAmt - inAmt));
 
-    const msg = `*कृषि अभियांत्रिकी विभाग, दंतेवाड़ा*\n*बकाया राशि सूचना*\n--------------------------------\n👤 कृषक: *${SELECTED_FARMER.name}*\n📍 ग्राम: ${SELECTED_FARMER.village || '-'}\n💰 कुल जमा: ${formatRs(d.totalIn || 0)}\n🚜 कुल कार्य बिल: ${formatRs(d.totalBillAmount || 0)}\n📌 बकाया स्थिति: *${formatStatusRounded(SELECTED_FARMER.status, SELECTED_FARMER.amount)}*\n--------------------------------\nकृपया बकाया राशि शीघ्र जमा करें।`;
+    const msg = `*कृषि अभियांत्रिकी विभाग, दंतेवाड़ा*\n*कार्य बिल एवं जमा विवरण*\n--------------------------------\n👤 कृषक: *${SELECTED_FARMER.name}*\n📍 ग्राम: ${SELECTED_FARMER.village || '-'}\n🚜 कुल कार्य बिल: ${formatRs(billAmt)}\n💰 कुल जमा: ${formatRs(inAmt)}\n📌 शेष स्थिति: *${bal >= 0 ? formatRs(bal) + ' लेना है' : formatRs(Math.abs(bal)) + ' अधिक जमा'}*\n--------------------------------\nकृपया बकाया राशि शीघ्र जमा करें।`;
 
     const url = waPhone
       ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
