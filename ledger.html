@@ -358,6 +358,27 @@
   let CURRENT_SEARCH_TYPE = 'farmer';
   let ACTIVE_PROFILE = null;
 
+  function cleanNum(v) {
+    const n = parseFloat(String(v ?? 0).replace(/,/g, '').replace(/[^\d.\-]/g, ''));
+    return isNaN(n) || !isFinite(n) ? 0 : n;
+  }
+
+  function roundRs(v) {
+    const n = cleanNum(v);
+    return n >= 0 ? Math.floor(n + 0.5) : Math.ceil(n - 0.5);
+  }
+
+  // Payment In/Out तथा पैसा जमा शीट से शुद्ध जमा राशि का सटीक मिलान
+  function getVerifiedNetAdvance(d) {
+    if (!d) return 0;
+    const tIn = roundRs(d.totalIn || 0);
+    const tOut = roundRs(d.totalOut || 0);
+    const netInOut = Math.max(0, tIn - tOut);
+    const apiNetAdv = roundRs(d.netAdvance || 0);
+    const sheetJama = roundRs(d.sheetPaisaJama || d.totalJamaAmount || 0);
+    return Math.max(netInOut, apiNetAdv, sheetJama);
+  }
+
   function setLedgerMobilePane(pane) {
     if (window.innerWidth > 1024) return;
     const leftP = document.getElementById('leftDirectoryPanel');
@@ -485,9 +506,16 @@
         return;
       }
 
+      // पैसा जमा शीट व Payment In/Out का मिलान सुनिश्चित करें
+      const verifiedJama = getVerifiedNetAdvance(data);
+      if (roundRs(data.totalIn || 0) === 0 && verifiedJama > 0) {
+        data.totalIn = verifiedJama;
+      }
+      data.netAdvance = verifiedJama;
+
       ACTIVE_PROFILE = data;
       document.getElementById('profSubMeta').innerText =
-        `ग्राम: ${data.village || queryName} | मोबाईल: ${data.mobile || '---'} | कुल जमा (In): ₹${(data.totalIn || 0).toLocaleString('en-IN')} | कुल वापसी (Out): ₹${(data.totalOut || 0).toLocaleString('en-IN')}`;
+        `ग्राम: ${data.village || queryName} | मोबाईल: ${data.mobile || '---'} | कुल जमा (In): ₹${roundRs(data.totalIn || 0).toLocaleString('en-IN')} | कुल वापसी (Out): ₹${roundRs(data.totalOut || 0).toLocaleString('en-IN')}`;
 
       recalcWithExtra(0);
       renderProfileTables(data);
@@ -498,10 +526,10 @@
 
   function recalcWithExtra(extraVal) {
     if (!ACTIVE_PROFILE) return;
-    const extra = parseFloat(extraVal) || 0;
-    const totalBill = (ACTIVE_PROFILE.totalBillAmount || 0) + extra;
-    const netAdv = ACTIVE_PROFILE.netAdvance || 0;
-    const diff = netAdv - totalBill;
+    const extra = roundRs(extraVal);
+    const totalBill = roundRs(ACTIVE_PROFILE.totalBillAmount || 0) + extra;
+    const netAdv = getVerifiedNetAdvance(ACTIVE_PROFILE);
+    const diff = roundRs(netAdv - totalBill);
 
     document.getElementById('lbl_work_hrs').innerText = ACTIVE_PROFILE.totalWorkHours || '00:00';
     document.getElementById('lbl_travel_hrs').innerText = ACTIVE_PROFILE.totalTravelHours || '00:00';
@@ -530,7 +558,22 @@
 
   function renderProfileTables(data) {
     const wLogs = data.workLogs || [];
-    const pLogs = data.transactions || [];
+    const pLogs = Array.isArray(data.transactions) ? data.transactions.slice() : [];
+    const verifiedJama = getVerifiedNetAdvance(data);
+
+    // यदि लेनदेन तालिका खाली है लेकिन पैसा जमा शीट में जमा राशि मौजूद है, तो उसकी एंट्री भी दिखाएं
+    if (pLogs.length === 0 && verifiedJama > 0) {
+      pLogs.push({
+        rec_no: 'पैसा जमा शीट',
+        date: '-',
+        type: '📒 पैसा जमा शीट एंट्री',
+        farmer_name: data.name,
+        village: data.village || '-',
+        work: 'पैसा जमा मास्टर शीट',
+        amount: verifiedJama,
+        isOut: false
+      });
+    }
 
     document.getElementById('cntWorkBadge').innerText = wLogs.length;
     document.getElementById('cntPayBadge').innerText = pLogs.length;
@@ -545,7 +588,7 @@
         <td style="color:#b45309; font-weight:bold;">${r.workType}</td>
         <td style="text-align:center; font-weight:bold;">${r.workHours}</td>
         <td style="text-align:center;">${r.travelHours}</td>
-        <td style="text-align:right; font-weight:bold; color:#2563eb;">₹ ${Number(r.billAmount || 0).toLocaleString('en-IN')}</td>
+        <td style="text-align:right; font-weight:bold; color:#2563eb;">₹ ${roundRs(r.billAmount || 0).toLocaleString('en-IN')}</td>
       </tr>
     `).join('') || '<tr><td colspan="9" style="text-align:center; padding:20px; color:#94a3b8;">इस कृषक/ग्राम का कोई ट्रैक्टर कार्य लॉग नहीं मिला</td></tr>';
 
@@ -557,7 +600,7 @@
         <td>${t.farmer_name || data.name}</td>
         <td>${t.village || data.village || '-'}</td>
         <td>${t.work}</td>
-        <td style="text-align:right; font-weight:bold; color:${t.isOut ? '#dc2626' : '#059669'};">${t.isOut ? '-' : '+'} ₹ ${Number(t.amount || 0).toLocaleString('en-IN')}</td>
+        <td style="text-align:right; font-weight:bold; color:${t.isOut ? '#dc2626' : '#059669'};">${t.isOut ? '-' : '+'} ₹ ${roundRs(t.amount || 0).toLocaleString('en-IN')}</td>
       </tr>
     `).join('') || '<tr><td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">कोई रसीद या वापसी वाउचर नहीं मिला</td></tr>';
   }
@@ -587,14 +630,14 @@
       if (!groups[key]) {
         groups[key] = {
           farmerName: row.farmerName, vehicleNo: row.vehicleNo, workType: row.workType, village: row.village,
-          minDate: rowDateObj, maxDate: rowDateObj, totalWorkMins: wMins, totalTravelMins: tMins, billAmount: row.billAmount
+          minDate: rowDateObj, maxDate: rowDateObj, totalWorkMins: wMins, totalTravelMins: tMins, billAmount: roundRs(row.billAmount)
         };
       } else {
         if (rowDateObj < groups[key].minDate) groups[key].minDate = rowDateObj;
         if (rowDateObj > groups[key].maxDate) groups[key].maxDate = rowDateObj;
         groups[key].totalWorkMins += wMins;
         groups[key].totalTravelMins += tMins;
-        groups[key].billAmount += row.billAmount;
+        groups[key].billAmount += roundRs(row.billAmount);
       }
     });
 
@@ -612,7 +655,7 @@
         village: g.village,
         totalWorkHours: Math.floor(g.totalWorkMins / 60) + ":" + ("0" + (g.totalWorkMins % 60)).slice(-2),
         totalTravelHours: Math.floor(g.totalTravelMins / 60) + ":" + ("0" + (g.totalTravelMins % 60)).slice(-2),
-        billAmount: g.billAmount
+        billAmount: roundRs(g.billAmount)
       });
     }
     return result;
@@ -622,8 +665,9 @@
     if (!ACTIVE_PROFILE) return alert('कृपया पहले बाईं सूची से किसी कृषक या ग्राम को चुनें!');
     const d = ACTIVE_PROFILE;
     const summary = performOption1Grouping(d.workLogs || []);
-    const extra = parseFloat(document.getElementById('v_profit_amt').value) || 0;
-    const totalBill = (d.totalBillAmount || 0) + extra;
+    const extra = roundRs(document.getElementById('v_profit_amt').value);
+    const totalBill = roundRs(d.totalBillAmount || 0) + extra;
+    const netAdv = getVerifiedNetAdvance(d);
 
     let html = `<table border="1">
       <tr style="background:#065f46; color:#fff;"><th colspan="8">कार्यालय सहायक कृषि अभियंता, दंतेवाड़ा — कृषक/ग्राम लेज़र रिपोर्ट (${d.name})</th></tr>
@@ -633,8 +677,8 @@
       html += `<tr><td>${i + 1}</td><td>${r.farmerName}</td><td>${r.vehicleNo}</td><td>${r.dateRange}</td><td>${r.workType}</td><td>${r.totalWorkHours}</td><td>${r.totalTravelHours}</td><td>${r.billAmount}</td></tr>`;
     });
     html += `<tr><th colspan="5">कुल योग</th><th>${d.totalWorkHours}</th><th>${d.totalTravelHours}</th><th>${totalBill}</th></tr>`;
-    html += `<tr><th colspan="7">कुल जमा अग्रिम (Payment In - Out)</th><th>${d.netAdvance}</th></tr>`;
-    html += `<tr><th colspan="7">शेष स्थिति (अग्रिम - बिल)</th><th>${d.netAdvance - totalBill}</th></tr></table>`;
+    html += `<tr><th colspan="7">कुल जमा अग्रिम (Payment In - Out)</th><th>${netAdv}</th></tr>`;
+    html += `<tr><th colspan="7">शेष स्थिति (अग्रिम - बिल)</th><th>${netAdv - totalBill}</th></tr></table>`;
 
     const blob = new Blob([html], { type: "application/vnd.ms-excel" });
     const a = document.createElement("a");
@@ -647,9 +691,10 @@
     if (!ACTIVE_PROFILE) return alert('कृपया पहले बाईं सूची से किसी कृषक या ग्राम को चुनें!');
     const d = ACTIVE_PROFILE;
     const summaryRows = performOption1Grouping(d.workLogs || []);
-    const extra = parseFloat(document.getElementById('v_profit_amt').value) || 0;
-    const totalBill = (d.totalBillAmount || 0) + extra;
-    const diff = d.netAdvance - totalBill;
+    const extra = roundRs(document.getElementById('v_profit_amt').value);
+    const totalBill = roundRs(d.totalBillAmount || 0) + extra;
+    const netAdv = getVerifiedNetAdvance(d);
+    const diff = roundRs(netAdv - totalBill);
     const statusStr = diff < 0
       ? `Rs. ${Math.abs(diff).toLocaleString('en-IN')} पैसा लेना है 🚨`
       : `Rs. ${diff.toLocaleString('en-IN')} देना है ✅`;
@@ -664,17 +709,21 @@
         <td style="font-weight:bold; color:#b45309;">${r.workType}</td>
         <td style="text-align:center; font-weight:bold;">${r.totalWorkHours}</td>
         <td style="text-align:center; font-weight:bold;">${r.totalTravelHours}</td>
-        <td style="text-align:right; font-weight:bold; color:#2563eb;">Rs. ${Number(r.billAmount).toLocaleString('en-IN')}</td>
+        <td style="text-align:right; font-weight:bold; color:#2563eb;">Rs. ${roundRs(r.billAmount).toLocaleString('en-IN')}</td>
       </tr>
     `).join('') || '<tr><td colspan="8" style="text-align:center;">कोई कार्य प्रविष्टि नहीं</td></tr>';
 
-    const pRows = (d.transactions || []).map(t => `
+    const pList = Array.isArray(d.transactions) && d.transactions.length > 0
+      ? d.transactions
+      : (netAdv > 0 ? [{ rec_no: 'पैसा जमा शीट', date: '-', type: '📒 पैसा जमा शीट एंट्री', work: 'पैसा जमा मास्टर शीट', amount: netAdv, isOut: false }] : []);
+
+    const pRows = pList.map(t => `
       <tr>
         <td><b>${t.rec_no}</b></td>
         <td>${t.date}</td>
         <td>${t.type}</td>
         <td>${t.work}</td>
-        <td style="text-align:right; font-weight:bold;">${t.isOut ? '-' : '+'} Rs. ${Number(t.amount).toLocaleString('en-IN')}</td>
+        <td style="text-align:right; font-weight:bold;">${t.isOut ? '-' : '+'} Rs. ${roundRs(t.amount).toLocaleString('en-IN')}</td>
       </tr>
     `).join('') || '<tr><td colspan="5" style="text-align:center;">कोई पेमेंट प्रविष्टि नहीं</td></tr>';
 
@@ -710,7 +759,7 @@
       <div style="margin-top:14px; font-weight:bold; background:#f1f5f9; border:1px solid #000; padding:10px; display:flex; justify-content:space-between; font-size:10.5pt;">
         <div>⌛ कुल कार्य: ${d.totalWorkHours} घंटे</div>
         <div>🚜 कुल परिवहन: ${d.totalTravelHours} घंटे</div>
-        <div>💵 शुद्ध एडवांस अग्रिम: Rs. ${d.netAdvance.toLocaleString('en-IN')}</div>
+        <div>💵 शुद्ध एडवांस अग्रिम: Rs. ${netAdv.toLocaleString('en-IN')}</div>
       </div>
       <div style="margin-top:10px; padding:10px; border:1px solid #000; font-size:11.5pt; font-weight:bold; text-align:center; color:${statusColor};">
         🚨 वर्तमान स्थिति ➔ ${statusStr}
@@ -725,9 +774,10 @@
     if (!ACTIVE_PROFILE) return alert('कृपया पहले बाईं सूची से किसी कृषक या ग्राम को चुनें!');
     const d = ACTIVE_PROFILE;
     const summaryRows = performOption1Grouping(d.workLogs || []);
-    const extra = parseFloat(document.getElementById('v_profit_amt').value) || 0;
-    const totalBill = (d.totalBillAmount || 0) + extra;
-    const diff = d.netAdvance - totalBill;
+    const extra = roundRs(document.getElementById('v_profit_amt').value);
+    const totalBill = roundRs(d.totalBillAmount || 0) + extra;
+    const netAdv = getVerifiedNetAdvance(d);
+    const diff = roundRs(netAdv - totalBill);
     const statusMsg = diff < 0
       ? `Rs. ${Math.abs(diff).toLocaleString('en-IN')} *पैसा लेना है 🚨*`
       : `Rs. ${diff.toLocaleString('en-IN')} *देना है ✅*`;
@@ -745,16 +795,16 @@
       msg += `   • वाहन क्रमांक: ${r.vehicleNo} | अवधि: ${r.dateRange}\n`;
       msg += `   • कार्य प्रकार: ${r.workType}\n`;
       msg += `   • कार्य घं०: ${r.totalWorkHours} | परि० घं०: ${r.totalTravelHours}\n`;
-      msg += `   • कुल राशि: Rs. ${Number(r.billAmount).toLocaleString('en-IN')}\n\n`;
+      msg += `   • कुल राशि: Rs. ${roundRs(r.billAmount).toLocaleString('en-IN')}\n\n`;
     });
 
     msg += `----------------------------------------\n`;
     msg += `⌛ *कुल कार्य अवधि:* ${d.totalWorkHours} घंटे\n`;
     msg += `🚜 *कुल परिवहन अवधि:* ${d.totalTravelHours} घंटे\n`;
     msg += `💵 *कुल बिल राशि:* Rs. ${totalBill.toLocaleString('en-IN')}\n`;
-    msg += `📥 *कुल जमा (In):* Rs. ${(d.totalIn || 0).toLocaleString('en-IN')}\n`;
-    if (d.totalOut > 0) msg += `💸 *कुल वापसी (Out):* Rs. ${d.totalOut.toLocaleString('en-IN')}\n`;
-    msg += `💰 *शुद्ध एडवांस अग्रिम:* Rs. ${d.netAdvance.toLocaleString('en-IN')}\n`;
+    msg += `📥 *कुल जमा (In):* Rs. ${roundRs(d.totalIn || netAdv).toLocaleString('en-IN')}\n`;
+    if (d.totalOut > 0) msg += `💸 *कुल वापसी (Out):* Rs. ${roundRs(d.totalOut).toLocaleString('en-IN')}\n`;
+    msg += `💰 *शुद्ध एडवांस अग्रिम:* Rs. ${netAdv.toLocaleString('en-IN')}\n`;
     msg += `🚨 *वर्तमान स्थिति:* ${statusMsg}`;
 
     let num = (d.mobile || '').replace(/\D/g, '');
